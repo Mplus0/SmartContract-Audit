@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import {ref,watch,nextTick,computed} from 'vue'
+import {Copy,Check,WrapText,Code2} from 'lucide-vue-next'
+import {useMessage} from 'naive-ui'
+const props=withDefaults(defineProps<{source:string;fileName?:string;start?:number;end?:number;compact?:boolean}>(),{fileName:'input.sol',start:0,end:0,compact:false})
+const root=ref<HTMLElement>(),tokens=ref<any[]>([]),wrap=ref(false),copied=ref(false),message=useMessage();let generation=0
+watch(()=>props.source,async source=>{const current=++generation;tokens.value=[];if(!source)return;try{const{highlight}=await import('../highlight');const result=await highlight(source);if(current===generation)tokens.value=result.tokens}catch{}},{immediate:true})
+const lines=computed(()=>props.source.split('\n'))
+watch(()=>[props.start,props.end],async()=>{await nextTick();if(props.start)root.value?.querySelector(`[data-line="${props.start}"]`)?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})})
+async function copyCode(){try{await navigator.clipboard.writeText(props.source);copied.value=true;setTimeout(()=>copied.value=false,1500)}catch{message.error('复制失败，请手动选择代码复制')}}
+</script>
+<template><section class="code-viewer" :class="{compact}" aria-label="合约源码"><div class="code-toolbar"><div><Code2 :size="15"/><span :title="fileName">{{fileName}}</span></div><div><button class="code-tool" :class="{active:wrap}" aria-label="切换自动换行" :aria-pressed="wrap" @click="wrap=!wrap"><WrapText :size="16"/></button><button class="code-tool" :aria-label="copied?'已复制':'复制代码'" @click="copyCode"><Check v-if="copied" :size="15"/><Copy v-else :size="15"/></button></div></div><div ref="root" class="code-body" :class="{wrap}" tabindex="0" aria-label="可滚动源码及行号"><template v-if="source"><div v-for="(line,index) in lines" :key="index" class="code-line" :class="{highlight:index+1>=start&&index+1<=(end||start)}" :data-line="index+1"><span class="line-number">{{String(index+1).padStart(2,'0')}}</span><code><template v-if="tokens[index]"><span v-for="(token,j) in tokens[index]" :key="j" :style="{color:token.color}">{{token.content}}</span></template><template v-else>{{line||' '}}</template></code></div></template><div v-else class="code-placeholder"><Code2 :size="36"/><strong>从一份合约开始</strong><p>选择内置样本或上传 Solidity 文件<br>在这里查看完整代码与漏洞证据</p></div></div><div class="code-bottom"><span>Solidity</span><span>{{source?lines.length:0}} lines<span class="footer-sep">·</span>UTF-8<span class="footer-sep">·</span>只读</span></div></section></template>

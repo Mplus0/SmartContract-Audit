@@ -1,0 +1,1353 @@
+{
+  "schema_version": "1.0",
+  "collection_date": "2026-12-04",
+  "taxonomy": {
+    "reentrancy": [
+      "SWC-107"
+    ],
+    "access_control": [
+      "SWC-105",
+      "SWC-106",
+      "SWC-115"
+    ],
+    "unchecked_external_call": [
+      "SWC-104"
+    ]
+  },
+  "label_policy": "逐类别 present/absent/unknown；unknown 不计分。标签依据公开证据与静态复核，不依据待评估检测器输出。负样本仅限三类目标范围，不代表全面安全。",
+  "samples": [
+    {
+      "id": "SCA-001",
+      "project_id": "simple_dao",
+      "name": "simple_dao.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/simple_dao/simple_dao.sol",
+      "file": "contracts/simple_dao/simple_dao.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-107.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-107.md",
+        "extraction_heading": "simple_dao.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "upstream_url": "http://blockchain.unica.it/projects/ethereum-survey/attacks.html#simpledao",
+        "weakness_id": "SWC-107"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "cf73cb7be6eeed8b6340559696ba1b7e08ae4e9bf429cb38042b2d63562c6fc4",
+      "original_sha256": "24489bdeed431f4106aea8f8f82383426a3efcf0d362d534737cd0fa9dada3a9",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "present",
+          "rationale": "withdraw 先进行可重入的低级调用，再扣减 credit，攻击者可重复提款。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-107.md#simple_daosol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/simple_dao/simple_dao.audit.sol",
+              "start_line": 17,
+              "end_line": 17
+            },
+            {
+              "file": "contracts/simple_dao/simple_dao.audit.sol",
+              "start_line": 18,
+              "end_line": 18
+            }
+          ]
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "静态复核：未发现目标范围内的越权写入、提款、销毁或 tx.origin 授权路径；公开业务入口不自动视为缺少权限。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-107.md#simple_daosol"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-107.md#simple_daosol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-002",
+      "project_id": "simple_dao",
+      "name": "simple_dao_fixed.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/simple_dao/simple_dao_fixed.sol",
+      "file": "contracts/simple_dao/simple_dao_fixed.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-107.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-107.md",
+        "extraction_heading": "simple_dao_fixed.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "upstream_url": "http://blockchain.unica.it/projects/ethereum-survey/attacks.html#simpledao",
+        "weakness_id": "SWC-107"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "78076072403e796bb8f51f4f39e56b323b65325194a92a75a0386b35a5ba602b",
+      "original_sha256": "45c529c1f80fef95b1b8ffcc5fe6f67fbd3834986fe7626b8bf46dbd2a174b15",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "先扣减 credit，再进行外部调用；失败由 require 回滚，遵循 CEI。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-107.md#simple_dao_fixedsol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "静态复核：未发现目标范围内的越权写入、提款、销毁或 tx.origin 授权路径；公开业务入口不自动视为缺少权限。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-107.md#simple_dao_fixedsol"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-107.md#simple_dao_fixedsol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-003",
+      "project_id": "multiowned",
+      "name": "multiowned_vulnerable.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/multiowned/multiowned_vulnerable.sol",
+      "file": "contracts/multiowned/multiowned_vulnerable.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-105.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md",
+        "extraction_heading": "multiowned_vulnerable.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-105"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.23",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "134310adc90878d4640350aa3aefdc8675adfbd86f037674a4e4fd9b9d9cd9b9",
+      "original_sha256": "9b7dc7d2fbfe8e9f8e0930b63ee34476a97c984b9a156facf81d756b8f417eb5",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_vulnerablesol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "present",
+          "rationale": "newOwner 未使用 onlyOwner，任意调用者可把自己加入 owners 后提款。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_vulnerablesol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/multiowned/multiowned_vulnerable.audit.sol",
+              "start_line": 31,
+              "end_line": 31
+            },
+            {
+              "file": "contracts/multiowned/multiowned_vulnerable.audit.sol",
+              "start_line": 33,
+              "end_line": 33
+            }
+          ]
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_vulnerablesol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-004",
+      "project_id": "multiowned",
+      "name": "multiowned_not_vulnerable.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/multiowned/multiowned_not_vulnerable.sol",
+      "file": "contracts/multiowned/multiowned_not_vulnerable.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-105.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md",
+        "extraction_heading": "multiowned_not_vulnerable.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-105"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.23",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "3968c4441570f81a0706367bf97951dc1905746d7dee16248b35b58e0d5b57d2",
+      "original_sha256": "c8bf50d10d4515364505c68f33eb674651fd20d8b2f1fc5ed6fcf10970252075",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_not_vulnerablesol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "新增和删除 owner 以及提款均有权限约束；构造函数正确初始化 root。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_not_vulnerablesol"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_not_vulnerablesol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-005",
+      "project_id": "simple_ether_drain",
+      "name": "simple_ether_drain.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/simple_ether_drain/simple_ether_drain.sol",
+      "file": "contracts/simple_ether_drain/simple_ether_drain.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-105.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md",
+        "extraction_heading": "simple_ether_drain.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-105"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.22",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "b9a15ded0fbaf4f8a2e20152b00c203b0abcd513199e25859338c28e36ea3cb1",
+      "original_sha256": "b9a15ded0fbaf4f8a2e20152b00c203b0abcd513199e25859338c28e36ea3cb1",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#simple_ether_drainsol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "present",
+          "rationale": "withdrawAllAnyone 无权限限制，任意调用者可转走合约全部余额。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#simple_ether_drainsol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/simple_ether_drain/simple_ether_drain.audit.sol",
+              "start_line": 5,
+              "end_line": 5
+            },
+            {
+              "file": "contracts/simple_ether_drain/simple_ether_drain.audit.sol",
+              "start_line": 6,
+              "end_line": 6
+            }
+          ]
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#simple_ether_drainsol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-006",
+      "project_id": "wallet_family",
+      "name": "wallet_01_ok.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/wallet_family/wallet_01_ok.sol",
+      "file": "contracts/wallet_family/wallet_01_ok.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-105.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md",
+        "extraction_heading": "wallet_01_ok.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-105"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "c7912b218e084f80d7e68e07ba1ad957107d1d9d7a88579bb237c349ff606a12",
+      "original_sha256": "ab1d403ccb292a91192e007657a7ebc45cdf8ea7158d89707ae2e017882818f5",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_01_oksol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "提款受调用者余额约束，退款清零，迁移资金要求 creator；仅作三类目标漏洞的负样本。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_01_oksol"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_01_oksol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-007",
+      "project_id": "wallet_family",
+      "name": "wallet_03_wrong_constructor.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/wallet_family/wallet_03_wrong_constructor.sol",
+      "file": "contracts/wallet_family/wallet_03_wrong_constructor.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-105.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md",
+        "extraction_heading": "wallet_03_wrong_constructor.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-105"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "f0b5f2d387c9a288e0ceb95f4f82353ad923dab4e94be3d9f53e1dbe8cb2ef37",
+      "original_sha256": "338579700a0a74ce01c2c251b1a5f3579eae0ee880bc61fc0234dcf38c081d1a",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_03_wrong_constructorsol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "present",
+          "rationale": "公开 initWallet 可反复覆盖 creator，攻击者随后可调用 migrateTo。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_03_wrong_constructorsol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/wallet_family/wallet_03_wrong_constructor.audit.sol",
+              "start_line": 12,
+              "end_line": 12
+            },
+            {
+              "file": "contracts/wallet_family/wallet_03_wrong_constructor.audit.sol",
+              "start_line": 13,
+              "end_line": 13
+            }
+          ]
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_03_wrong_constructorsol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-008",
+      "project_id": "wallet_family",
+      "name": "wallet_04_confused_sign.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/wallet_family/wallet_04_confused_sign.sol",
+      "file": "contracts/wallet_family/wallet_04_confused_sign.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-105.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md",
+        "extraction_heading": "wallet_04_confused_sign.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-105"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "ccd6a72850307ea62caeeb876f19bd3b83f03f978f88e7545e9d281e014e9457",
+      "original_sha256": "241b3047121a80dd7b862c7a1548e7299d7e5d2ef0d19668f47186fa795bb129",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_04_confused_signsol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "present",
+          "rationale": "提款额度检查方向反转，零余额用户可提出正数金额，绕过资金归属约束。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_04_confused_signsol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/wallet_family/wallet_04_confused_sign.audit.sol",
+              "start_line": 23,
+              "end_line": 23
+            }
+          ]
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_04_confused_signsol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-009",
+      "project_id": "simple_suicide",
+      "name": "simple_suicide.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/simple_suicide/simple_suicide.sol",
+      "file": "contracts/simple_suicide/simple_suicide.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-106.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md",
+        "extraction_heading": "simple_suicide.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-106"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.22",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "dddeab573240cc72af1c804d74fabeef7e8478c96d9b746f3b4b03d0ffbe1662",
+      "original_sha256": "dddeab573240cc72af1c804d74fabeef7e8478c96d9b746f3b4b03d0ffbe1662",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#simple_suicidesol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "present",
+          "rationale": "无权限约束地调用 selfdestruct，调用者控制资产接收方；采用历史合约语义。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#simple_suicidesol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/simple_suicide/simple_suicide.audit.sol",
+              "start_line": 5,
+              "end_line": 5
+            },
+            {
+              "file": "contracts/simple_suicide/simple_suicide.audit.sol",
+              "start_line": 6,
+              "end_line": 6
+            }
+          ]
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#simple_suicidesol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-010",
+      "project_id": "suicide_multitx",
+      "name": "suicide_multitx_feasible.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/suicide_multitx/suicide_multitx_feasible.sol",
+      "file": "contracts/suicide_multitx/suicide_multitx_feasible.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-106.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md",
+        "extraction_heading": "suicide_multitx_feasible.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-106"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.23",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "c716e8d1d1bb97d4cc807bb8efe39ae964f2d81fa141c20115d78a4601796467",
+      "original_sha256": "c716e8d1d1bb97d4cc807bb8efe39ae964f2d81fa141c20115d78a4601796467",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#suicide_multitx_feasiblesol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "present",
+          "rationale": "任何人可先 init 再 run，通过 initialized 门槛销毁合约并接收资金。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#suicide_multitx_feasiblesol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/suicide_multitx/suicide_multitx_feasible.audit.sol",
+              "start_line": 7,
+              "end_line": 7
+            },
+            {
+              "file": "contracts/suicide_multitx/suicide_multitx_feasible.audit.sol",
+              "start_line": 8,
+              "end_line": 8
+            },
+            {
+              "file": "contracts/suicide_multitx/suicide_multitx_feasible.audit.sol",
+              "start_line": 16,
+              "end_line": 16
+            }
+          ]
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#suicide_multitx_feasiblesol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-011",
+      "project_id": "suicide_multitx",
+      "name": "suicide_multitx_infeasible.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/suicide_multitx/suicide_multitx_infeasible.sol",
+      "file": "contracts/suicide_multitx/suicide_multitx_infeasible.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-106.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md",
+        "extraction_heading": "suicide_multitx_infeasible.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-106"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.23",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "680fb8eff2ba619d383ff8947dfc17d7ee35a217659d853c8ae54007c0908642",
+      "original_sha256": "680fb8eff2ba619d383ff8947dfc17d7ee35a217659d853c8ae54007c0908642",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#suicide_multitx_infeasiblesol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "initialized 只能为 0 或 1，而危险分支要求为 2，selfdestruct 不可达。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#suicide_multitx_infeasiblesol"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-106.md#suicide_multitx_infeasiblesol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-012",
+      "project_id": "consensys_security_examples",
+      "name": "mycontract.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/consensys_security_examples/mycontract.sol",
+      "file": "contracts/consensys_security_examples/mycontract.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-115.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-115.md",
+        "extraction_heading": "mycontract.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "upstream_url": "https://consensys.github.io/smart-contract-best-practices/recommendations/#avoid-using-txorigin",
+        "weakness_id": "SWC-115"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "8057285121060b9e8f67545bceb4e9cfb0bc584385d308f23717a339469ea57d",
+      "original_sha256": "49bdc315a2424fe0a43f2cb36b2caf7ae5f0c45d0d7287ddc2b3e90761ff060d",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-115.md#mycontractsol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "present",
+          "rationale": "使用 tx.origin 授权，owner 经恶意中间合约调用时可被诱导转账。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-115.md#mycontractsol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/consensys_security_examples/mycontract.audit.sol",
+              "start_line": 18,
+              "end_line": 18
+            }
+          ]
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-115.md#mycontractsol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-013",
+      "project_id": "consensys_security_examples",
+      "name": "mycontract_fixed.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/consensys_security_examples/mycontract_fixed.sol",
+      "file": "contracts/consensys_security_examples/mycontract_fixed.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-115.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-115.md",
+        "extraction_heading": "mycontract_fixed.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "upstream_url": "https://consensys.github.io/smart-contract-best-practices/recommendations/#avoid-using-txorigin",
+        "weakness_id": "SWC-115"
+      },
+      "compiler": {
+        "version": "0.4.25",
+        "pragma": "0.4.25",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "29962d3210b8cbf75571ce4a44f7941b869182373bd7556450b6e9235e35b783",
+      "original_sha256": "2d7a602e1742c165df11e2659670dfab8b8980b4ba26c6e5022b497afb74c7e3",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-115.md#mycontract_fixedsol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "使用 msg.sender 与构造时设置的 owner 比较，阻断中间合约冒用授权。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-115.md#mycontract_fixedsol"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-115.md#mycontract_fixedsol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-014",
+      "project_id": "return_value",
+      "name": "unchecked_return_value.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/return_value/unchecked_return_value.sol",
+      "file": "contracts/return_value/unchecked_return_value.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-104.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-104.md",
+        "extraction_heading": "unchecked_return_value.sol",
+        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
+        "weakness_id": "SWC-104"
+      },
+      "compiler": {
+        "version": "0.4.25",
+        "pragma": "0.4.25",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "f21a175211cfd4abccf54e206b0851cb0cfc98d949d7882e8e63003718611b25",
+      "original_sha256": "f21a175211cfd4abccf54e206b0851cb0cfc98d949d7882e8e63003718611b25",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-104.md#unchecked_return_valuesol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "静态复核：未发现目标范围内的越权写入、提款、销毁或 tx.origin 授权路径；公开业务入口不自动视为缺少权限。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-104.md#unchecked_return_valuesol"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "present",
+          "rationale": "callnotchecked 忽略低级 call 的布尔返回值；callchecked 则使用 require。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-104.md#unchecked_return_valuesol"
+          ],
+          "locations": [
+            {
+              "file": "contracts/return_value/unchecked_return_value.audit.sol",
+              "start_line": 10,
+              "end_line": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SCA-015",
+      "project_id": "trailofbits_reentrancy",
+      "name": "reentrancy_simple.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/trailofbits_reentrancy/reentrancy_simple.sol",
+      "file": "contracts/trailofbits_reentrancy/reentrancy_simple.audit.sol",
+      "source": {
+        "repository": "https://github.com/smartbugs/smartbugs-curated",
+        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
+        "path": "dataset/reentrancy/reentrancy_simple.sol",
+        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/reentrancy_simple.sol",
+        "extraction_heading": null,
+        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
+        "upstream_url": "https://github.com/trailofbits/not-so-smart-contracts/blob/master/reentrancy/Reentrancy.sol",
+        "upstream_annotations": [
+          {
+            "lines": [
+              24
+            ],
+            "category": "reentrancy"
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.15",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "adf37367ebee7c0723171e255d570c5b02dd0b5232220fca46a9071d408cc881",
+      "original_sha256": "98b4c8b45c2e6711b1c58fb6991375f698a66f148799ca7aff6e27db8a9803e1",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "present",
+          "rationale": "withdrawBalance 在外部 call 返回后才清零 userBalance，可重入重复提款。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": [
+            {
+              "file": "contracts/trailofbits_reentrancy/reentrancy_simple.audit.sol",
+              "start_line": 24,
+              "end_line": 24
+            },
+            {
+              "file": "contracts/trailofbits_reentrancy/reentrancy_simple.audit.sol",
+              "start_line": 27,
+              "end_line": 27
+            }
+          ]
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "静态复核：未发现目标范围内的越权写入、提款、销毁或 tx.origin 授权路径；公开业务入口不自动视为缺少权限。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-016",
+      "project_id": "sigp_security_blog",
+      "name": "etherstore.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/sigp_security_blog/etherstore.sol",
+      "file": "contracts/sigp_security_blog/etherstore.audit.sol",
+      "source": {
+        "repository": "https://github.com/smartbugs/smartbugs-curated",
+        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
+        "path": "dataset/reentrancy/etherstore.sol",
+        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/etherstore.sol",
+        "extraction_heading": null,
+        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
+        "upstream_url": "https://github.com/sigp/solidity-security-blog",
+        "upstream_annotations": [
+          {
+            "lines": [
+              27
+            ],
+            "category": "reentrancy"
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.10",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "9013e1f00b25d4a16f4acdb007a163a82b6cdfc4fa0c6463833a7b148e21a956",
+      "original_sha256": "bffe7255c351724c3ab15f6c4c4909a3d756650791360e86cf2f71c48046aa79",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "present",
+          "rationale": "提款 call 发生在余额扣减及时间戳更新前，可重入绕过提款状态检查。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": [
+            {
+              "file": "contracts/sigp_security_blog/etherstore.audit.sol",
+              "start_line": 27,
+              "end_line": 27
+            },
+            {
+              "file": "contracts/sigp_security_blog/etherstore.audit.sol",
+              "start_line": 28,
+              "end_line": 28
+            },
+            {
+              "file": "contracts/sigp_security_blog/etherstore.audit.sol",
+              "start_line": 29,
+              "end_line": 29
+            }
+          ]
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "静态复核：未发现目标范围内的越权写入、提款、销毁或 tx.origin 授权路径；公开业务入口不自动视为缺少权限。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-017",
+      "project_id": "consensys_security_examples",
+      "name": "reentrancy_bonus.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/consensys_security_examples/reentrancy_bonus.sol",
+      "file": "contracts/consensys_security_examples/reentrancy_bonus.audit.sol",
+      "source": {
+        "repository": "https://github.com/smartbugs/smartbugs-curated",
+        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
+        "path": "dataset/reentrancy/reentrancy_bonus.sol",
+        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/reentrancy_bonus.sol",
+        "extraction_heading": null,
+        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
+        "upstream_url": "https://consensys.github.io/smart-contract-best-practices/known_attacks/",
+        "upstream_annotations": [
+          {
+            "lines": [
+              28
+            ],
+            "category": "reentrancy"
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "68e3d7040ef598e88424c08515a9a7b6b0f40a0b2ded916d414616697f70a387",
+      "original_sha256": "32a61297b7da193126a3ffb5863305bc69433ee62fd3ee8c391df57c77fad3d0",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "present",
+          "rationale": "奖金领取标记在 withdrawReward 外部调用之后设置，可回调重复领取奖金。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": [
+            {
+              "file": "contracts/consensys_security_examples/reentrancy_bonus.audit.sol",
+              "start_line": 19,
+              "end_line": 19
+            },
+            {
+              "file": "contracts/consensys_security_examples/reentrancy_bonus.audit.sol",
+              "start_line": 28,
+              "end_line": 28
+            },
+            {
+              "file": "contracts/consensys_security_examples/reentrancy_bonus.audit.sol",
+              "start_line": 29,
+              "end_line": 29
+            }
+          ]
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "静态复核：未发现目标范围内的越权写入、提款、销毁或 tx.origin 授权路径；公开业务入口不自动视为缺少权限。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-018",
+      "project_id": "sigp_security_blog",
+      "name": "lotto.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/sigp_security_blog/lotto.sol",
+      "file": "contracts/sigp_security_blog/lotto.audit.sol",
+      "source": {
+        "repository": "https://github.com/smartbugs/smartbugs-curated",
+        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
+        "path": "dataset/unchecked_low_level_calls/lotto.sol",
+        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/lotto.sol",
+        "extraction_heading": null,
+        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
+        "upstream_url": "https://github.com/sigp/solidity-security-blog",
+        "upstream_annotations": [
+          {
+            "lines": [
+              20
+            ],
+            "category": "unchecked_low_level_calls"
+          },
+          {
+            "lines": [
+              27
+            ],
+            "category": "unchecked_low_level_calls"
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.18",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "7e2cdfc3d368f9f0950074452e7d0eac07d9ce559e6c0926b9635718a77c49d2",
+      "original_sha256": "09c8886de37a52a987d1a40588bd8fe352b8bb8bbfb9960caf8a6664a893b223",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "unknown",
+          "rationale": "源码明确省略 extra functionality，winner 初始化及剩余资金授权语义不完整，不按无漏洞计分。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "present",
+          "rationale": "两处 send 均忽略返回值，付款失败仍继续更新状态或退出。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": [
+            {
+              "file": "contracts/sigp_security_blog/lotto.audit.sol",
+              "start_line": 20,
+              "end_line": 20
+            },
+            {
+              "file": "contracts/sigp_security_blog/lotto.audit.sol",
+              "start_line": 27,
+              "end_line": 27
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SCA-019",
+      "project_id": "etherscan_simple_wallet",
+      "name": "0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.sol",
+      "sample_kind": "public_chain_source_from_benchmark",
+      "original_file": "contracts/etherscan_simple_wallet/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.sol",
+      "file": "contracts/etherscan_simple_wallet/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.audit.sol",
+      "source": {
+        "repository": "https://github.com/smartbugs/smartbugs-curated",
+        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
+        "path": "dataset/unchecked_low_level_calls/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.sol",
+        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.sol",
+        "extraction_heading": null,
+        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
+        "upstream_url": "https://etherscan.io/address/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6#code",
+        "upstream_annotations": [
+          {
+            "lines": [
+              33
+            ],
+            "category": "unchecked_low_level_calls"
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "a2f2d68d548451110c2237624dce359cd73c2022c5f8c6da261723f56c1b0e2d",
+      "original_sha256": "893c008c441ef5f227b797ea456f0d6e76c11f29191544b990f931dcc828b7ea",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：外部调用前后不存在可被回调重复利用的支出记账状态，敏感入口受资产所有者约束。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "静态复核：资产操作由 onlyOwner 或固定 msg.sender 检查约束，未发现目标范围内的越权路径。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "present",
+          "rationale": "sendMoney 受 onlyOwner 保护，但低级 call 的返回值未检查，调用失败仍正常返回。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": [
+            {
+              "file": "contracts/etherscan_simple_wallet/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.audit.sol",
+              "start_line": 33,
+              "end_line": 33
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SCA-020",
+      "project_id": "ebu_airdrop",
+      "name": "0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.sol",
+      "sample_kind": "public_chain_source_from_benchmark",
+      "original_file": "contracts/ebu_airdrop/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.sol",
+      "file": "contracts/ebu_airdrop/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.audit.sol",
+      "source": {
+        "repository": "https://github.com/smartbugs/smartbugs-curated",
+        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
+        "path": "dataset/unchecked_low_level_calls/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.sol",
+        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.sol",
+        "extraction_heading": null,
+        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
+        "upstream_url": "https://etherscan.io/address/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c#code",
+        "upstream_annotations": [
+          {
+            "lines": [
+              19
+            ],
+            "category": "unchecked_low_level_calls"
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.18",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "8ae1d295d0abe7f1473ff0526aae53db95ba400f5b62a36ba43b973068244556",
+      "original_sha256": "e5d6223f6436f3bf5d402e1c03cc65f1eba75c8feed2208e78d3dae113ec4802",
+      "review": {
+        "method": "agent_static_review_with_upstream_evidence",
+        "human_reviewed": false,
+        "date": "2026-12-04"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "静态复核：外部调用前后不存在可被回调重复利用的支出记账状态，敏感入口受资产所有者约束。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "静态复核：资产操作由 onlyOwner 或固定 msg.sender 检查约束，未发现目标范围内的越权路径。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "present",
+          "rationale": "transfer 受固定发送者权限约束，但 token 低级 call 的结果被忽略，部分或全部转账失败仍返回 true。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": [
+            {
+              "file": "contracts/ebu_airdrop/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.audit.sol",
+              "start_line": 19,
+              "end_line": 19
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

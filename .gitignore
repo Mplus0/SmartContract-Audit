@@ -9,3 +9,4 @@ frontend/dist/
 validation/out/
 validation/cache/
 .DS_Store
+.runtime/

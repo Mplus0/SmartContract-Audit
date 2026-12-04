@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "report_type": "repair_validation",
+  "generated_at": "2026-12-04T12:12:57.470575+00:00",
+  "status": "passed",
+  "command": [
+    "forge",
+    "test",
+    "--root",
+    "/app/validation",
+    "--use",
+    "/usr/local/bin/solc",
+    "--offline",
+    "--match-path",
+    "test/RepairValidation.t.sol",
+    "--json"
+  ],
+  "source_hashes": {
+    "foundry.toml": "99bdf2e2aef3e59af34cd89b7bceb25d061f5a8b357ea90e6f2de79a81645ed2",
+    "verify.py": "14c998370ea7af82a28fc6a303fd7a8dd07b6ca7b94c9310732aa811532663a1",
+    "src/fixed/InitializableWalletFixed.sol": "ccb3d5811c65b991d2304dc50e9eaa4ccca9ef334597478508c9635ec5991d3f",
+    "src/fixed/ReentrancyVaultFixed.sol": "3c3737b65d2b5467c39156db1b9e7599df34642e8bb09dc849e5893ba7ff36b8",
+    "src/fixed/UncheckedPayoutFixed.sol": "537542f31a899e528510cb2ea27c83c50e4fcdcef81b13c81922517eeedb573e",
+    "src/vulnerable/InitializableWallet.sol": "0be06e254bfad6af1bbebe00a072a1cbc927a2985ce960a3a7082ea9a5d4dc1f",
+    "src/vulnerable/ReentrancyVault.sol": "16cece71f88b6ff5f4709752fd5ddcbb503ff2fbbd5b655e882087b2a15fd2ba",
+    "src/vulnerable/UncheckedPayout.sol": "be70e29c381462f68fb0dcf08f2e3547f688b93c981a1ee3fba9e9994935f62d",
+    "test/RepairValidation.t.sol": "14c5ef5d4b7f1b5dbf4cc3c95c75977a6e3a40eb579d3d09f2508d0197970005"
+  },
+  "configuration": {
+    "compiler": "0.8.31",
+    "evm_version": "paris",
+    "optimizer": false
+  },
+  "environment": {
+    "python": "3.11.14",
+    "machine": "aarch64",
+    "forge": {
+      "returncode": 0,
+      "stdout": "forge Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T19:43:02.221328669Z (1795722182)\nBuild Profile: build\n",
+      "stderr": "",
+      "error": null,
+      "elapsed_seconds": 0.026724041999841575
+    },
+    "solc": {
+      "returncode": 0,
+      "stdout": "solc, the solidity compiler commandline interface\nVersion: 0.8.31+commit.fd3a2265.Linux.g++\n",
+      "stderr": "",
+      "error": null,
+      "elapsed_seconds": 0.1856525830000919
+    }
+  },
+  "cases": [
+    {
+      "category": "reentrancy",
+      "related_sample_id": "SCA-001",
+      "scope": "educational_port_not_original_dataset_contract",
+      "original": "src/vulnerable/ReentrancyVault.sol",
+      "fixed": "src/fixed/ReentrancyVaultFixed.sol",
+      "suite": "ReentrancyRepairTest",
+      "checks": [
+        {
+          "test": "testOriginalAttack()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedBlocksAttack()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedNormalFlow()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedFailedPaymentRollback()",
+          "status": "Success",
+          "reason": null
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "category": "access_control",
+      "related_sample_id": "SCA-007",
+      "scope": "educational_port_not_original_dataset_contract",
+      "original": "src/vulnerable/InitializableWallet.sol",
+      "fixed": "src/fixed/InitializableWalletFixed.sol",
+      "suite": "AccessControlRepairTest",
+      "checks": [
+        {
+          "test": "testOriginalAttack()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedBlocksAttack()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedNormalFlow()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedFailedPaymentRollback()",
+          "status": "Success",
+          "reason": null
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "category": "unchecked_external_call",
+      "related_sample_id": "SCA-014",
+      "scope": "educational_port_not_original_dataset_contract",
+      "original": "src/vulnerable/UncheckedPayout.sol",
+      "fixed": "src/fixed/UncheckedPayoutFixed.sol",
+      "suite": "UncheckedCallRepairTest",
+      "checks": [
+        {
+          "test": "testOriginalAttack()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedBlocksAttack()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedNormalFlow()",
+          "status": "Success",
+          "reason": null
+        },
+        {
+          "test": "testFixedRetryAfterFailure()",
+          "status": "Success",
+          "reason": null
+        }
+      ],
+      "status": "passed"
+    }
+  ],
+  "error": null,
+  "execution": {
+    "returncode": 0,
+    "error": null,
+    "elapsed_seconds": 0.6338426250001703
+  },
+  "summary": {
+    "Success": 12,
+    "Failure": 0,
+    "Skipped": 0
+  }
+}

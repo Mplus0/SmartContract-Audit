@@ -1,0 +1,4 @@
+﻿method,expected,executed,success,error,missing,total_seconds,mean_seconds,median_seconds,api_attempts,prompt_tokens,completion_tokens,cache_hit_tokens,reasoning_tokens,unknown_cost_attempts,known_cost_lower_usd,known_cost_upper_usd,total_cost_known,cost_kind
+rules,8,8,8,0,0,3.9114668359984712,0.4889333544998089,0.4832381045000069,0,0,0,0,0,0,0,0,True,api_estimate_only_compute_not_priced
+slither,8,8,8,0,0,9.377787835999154,1.1722234794998942,1.171757583500039,0,0,0,0,0,0,0,0,True,api_estimate_only_compute_not_priced
+llm,8,8,8,0,0,100.38022533799942,12.547528167249927,10.658248296500048,8,6223,19245,3328,17671,0,0.011991234,0.023982468,True,api_estimate_only_compute_not_priced

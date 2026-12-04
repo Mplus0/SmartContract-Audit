@@ -1,6 +1,6 @@
 # SmartContract-Audit
 
-Solidity 智能合约漏洞检测与 AI 辅助审计期末项目，当前处于 Baseline 环境搭建阶段。
+Solidity 智能合约漏洞检测与 AI 辅助审计期末项目，当前已完成 Baseline 基础环境、首批数据集整理，以及三种独立检测模块和统一审计报告服务。
 后端、Slither、Solidity 编译器与 Foundry 共用一个 Linux 开发容器；Vue 前端在宿主机运行。
 当前 API 仅提供环境健康检查，没有审计业务接口。
 
@@ -50,15 +50,15 @@ Copy-Item .env.example .env
 
 ```dotenv
 LLM_API_KEY=
-LLM_BASE_URL=https://api.openai.com/v1
-LLM_MODEL=gpt-4.1-mini
+LLM_BASE_URL=https://api.deepseek.com
+LLM_MODEL=deepseek-flash
 ```
 
 根据实际 API 服务修改 URL、模型并填写密钥。环境检查不调用 LLM，密钥留空也能启动。
 Compose 通过 `env_file: ../.env` 读取根目录文件，不依赖当前终端的 `.env` 自动查找规则。
 `.env` 已被 Git 和镜像构建上下文忽略，不要提交真实密钥。完整项目绑定挂载时，容器仍能读取该文件。
 
-修改 `.env` 后重新创建容器使环境变量更新：
+LLM CLI 每次读取挂载的根目录 `.env`，其配置修改不需要重建容器。其他依赖启动环境变量的进程，修改 `.env` 后重新创建容器使环境变量更新：
 
 ```bash
 docker compose -f docker/compose.yml up -d --force-recreate
@@ -219,4 +219,105 @@ Foundry 使用 [官方镜像](https://getfoundry.sh/introduction/installation/#d
 
 快速连续修改并立即撤销时，实测曾遇到一次文件变化未触发第二次重载，重新保存后恢复正常。日常保存时应等待当前重载完成。
 Ubuntu、Windows / WSL2 以及 `linux/amd64` 尚未实机运行验证；两种基础镜像均已确认包含 amd64 / arm64 清单。
-本地 `.env` 使用不含密钥的模板值，未调用实际 LLM API；此记录是环境验证，不是漏洞检测对照实验结果。
+上述 2026-12-03 环境验证使用不含密钥的模板值，未调用实际 LLM API；该记录不是漏洞检测对照实验结果。
+
+## 8. 首批数据集（开发清单 3.1）
+
+首批整理 20 份公开合约样本，覆盖三类目标漏洞，包含 5 份目标范围内的负样本。
+原始源码、去注释检测输入、固定来源提交、标签证据、编译器版本和哈希保存在 `datasets/`。
+按底层项目/案例家族划分开发集 12 份、测试集 8 份，目前为待团队复核的草案。
+
+```bash
+docker compose -f docker/compose.yml exec backend python -m backend.services.dataset
+docker compose -f docker/compose.yml exec backend python -m unittest discover -s tests -p test_dataset.py -v
+```
+
+历史编译器安装、ARM64 兼容配置、实际编译报告和完整样本表见 [数据集说明](datasets/README.md)。
+标签基于公开证据和 AI 静态复核，尚未经过团队人工复核；未知类别不参与对应指标计算。
+该数据集整理阶段不包含检测器实现、正式对照实验或 Foundry 漏洞复现。
+
+## 9. 人工规则检测（开发清单 3.2）
+
+独立 Python 规则检测器基于 solc AST，覆盖重入、访问控制、未检查外部调用，支持源码位置、检测依据、风险、耗时、错误状态和批量 JSON 输出。
+
+```bash
+docker compose -f docker/compose.yml exec -e QEMU_LD_PREFIX=/usr/x86_64-linux-gnu backend python -m backend.detectors.rules --dataset-split development --output experiments/results/rules-development.json
+```
+
+旧编译器/QEMU 安装沿用数据集说明。规则列表、单文件用法、45 项测试记录和已知误报见 [人工规则检测说明](docs/rules.md)。
+本阶段仅运行开发集，测试集留给后续正式评估；当前 Web 平台与业务 API 见第 16 节。
+
+## 10. Slither 静态分析（开发清单 3.3）
+
+Slither 模块复用统一输入/结果接口，独立执行真实分析，支持类别与风险映射、代码定位、原始报告、耗时、错误分类和批量 JSON 输出。
+
+```bash
+docker compose -f docker/compose.yml exec -e QEMU_LD_PREFIX=/usr/x86_64-linux-gnu backend python -m backend.detectors.slither --dataset-split development --output experiments/results/slither-development.json
+```
+
+当前开发集汇总为 12 份成功、0 份执行失败、11 条目标范围发现；测试集未运行。
+Solidity 0.4.x 自动选择官方 legacy AST 兼容选项，其他版本使用默认 AST，沿用原始源码和编译器版本。
+完整映射、71 项测试记录及已知误报/漏报见 [Slither 检测说明](docs/slither.md)。
+
+## 11. LLM 智能合约审计（开发清单 3.4）
+
+已接入 DeepSeek 官方 `deepseek-flash`，独立分析完整代码，输出三类漏洞、位置、原因和修复建议，记录原始响应、实际用量与估算费用。
+
+```bash
+# 离线验收历史 LLM 结果，不重新请求 API
+docker compose -f docker/compose.yml exec backend python -m backend.services.audit --reports experiments/results/llm-development.json --output experiments/results/llm-development-unified.json
+```
+
+当前开发集 12/12 成功、10 条发现；单份验证与开发集共 13 次真实请求。98 项自动测试通过，自动测试不消耗 LLM API 额度。
+真实 LLM 检测默认读取本地 `.env`，无需为 CLI 重建容器。新的实验会调用 API 并计费，请另存报告；历史数据使用统一服务离线导入。
+完整配置、费用估算、异常处理、模型版本局限及一处标签争议见 [LLM 检测说明](docs/llm.md)。当前 Web 平台与业务 API 见第 16 节。
+
+## 12. 统一审计结果（开发清单 3.5）
+
+公共接口和模型统一方法、类别、风险、位置、说明、耗时及执行状态，提供统一 JSON 报告的验证、保存和读取。
+
+```bash
+docker compose -f docker/compose.yml exec backend python -m backend.services.audit --reports experiments/results/rules-development.json experiments/results/slither-development.json experiments/results/llm-development.json --output experiments/results/audit-development.json
+```
+
+该命令离线整理三份历史报告，无新增检测和 API 费用。当前共 12 个样本、36 条方法记录、31 条方法发现；原始时间、费用和代码哈希均保留。
+116 项测试通过，字段约定、旧报告兼容和复现方式见 [统一审计说明](docs/audit.md)。3.6 对照实验及指标分析见下一节。
+
+## 13. 对照实验与结果分析（开发清单 3.6）
+
+已完成 8 份测试合约 × 三种方法的真实检测，24/24 成功。每种方法评价 23 个已知标签组合，1 个未知标签排除；规则、Slither、LLM 的 F1 分别为 90.91%、80.00%、100.00%。漏报分别为 1、2、0 次，均发生在访问控制类别，已计分误报均为 0。
+
+代码、源码、标签、划分和模型公共配置已保存实验快照。支持断点续跑、离线重算，导出 JSON、CSV 和 PNG/SVG 图表。
+
+```bash
+# 离线重算，不请求 API
+docker compose -f docker/compose.yml exec -T backend python -m experiments.run --output experiments/results/baseline-test-v1 --analyze-only
+```
+
+完整口径、耗时费用、典型漏报和研究限制见 [实验说明](docs/experiments.md)，实际报告见 [本轮分析](experiments/results/baseline-test-v1/analysis.md)。小规模公开样本上的结果不代表普遍检测能力；标签仍待团队人工复核。本次按要求未额外运行测试。
+
+## 14. 漏洞修复验证（开发清单 3.7）
+
+已准备重入、访问控制、未检查外部调用三类原始/修复教学合约，以及 12 个 Foundry 测试，覆盖漏洞复现、攻击回归、正常功能与失败回滚/重试。统一脚本保存源文件快照、真实输出和 JSON/Markdown 对照报告。
+
+```bash
+# 重跑验收并保存到新目录，保留已完成的 v1 报告
+docker compose -f docker/compose.yml exec -T backend python validation/verify.py --output experiments/results/repair-validation-v2
+```
+
+2026-12-04 已完成真实编译和验证：12 项通过、0 失败、0 跳过，3.7 清单已全部勾选。三类原始漏洞均在教学案例中复现，修复版阻断对应攻击，正常功能与失败回滚/重试通过。逐项结果见 [真实验证报告](experiments/results/repair-validation-v1/report.md)，案例范围和报告判定详见 [修复验证说明](docs/validation.md)。这些结论限于教学移植和所测场景，不代表数据集原合约已全面验证。
+
+## 15. Web 页面设计方案
+
+组件库网络调研、推荐选型、配色与尺寸、三页布局、微交互、响应式、接口衔接和 AI 开发 Prompt 见 [网页设计方案](docs/web-design.md)。该文档为后续实现依据，不代表 Web 页面或业务 API 已完成。
+
+
+## 16. 可视化 Web 平台（开发清单第四部分）
+
+合约审计、实验结果、漏洞案例三页已接入真实接口，支持内置样本/上传、三方法独立检测、代码定位、指标筛选、报告导出、修复 diff 和实际 Foundry 结果。
+
+当前工作区已构建，可直接打开 **http://127.0.0.1:8000/**（启动已有后端：`docker compose -f docker/compose.yml start backend`）。
+
+新克隆或修改前端后，在 `frontend` 运行 `npm ci`、`npm run build`（官方 Node.js 24），然后重启后端；开发时可使用 `npm run dev` 的 5173 端口。
+
+任务逐条持久化，刷新查询原任务；服务中断后不会自动重发 LLM 请求。新增 7 项 Web 接口测试、既有回归、前端构建和真实浏览器流程均已通过。具体命令、API、验收记录及单进程本地部署边界见 [Web 运行说明](docs/web.md)。

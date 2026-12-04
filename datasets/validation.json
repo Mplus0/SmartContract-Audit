@@ -1,0 +1,300 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-04T08:25:22.270290+00:00",
+  "environment": {
+    "system": "Linux",
+    "architecture": "aarch64",
+    "python": "3.11.14",
+    "qemu_ld_prefix": "/usr/x86_64-linux-gnu",
+    "qemu_version": "qemu-x86_64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+  },
+  "structural_validation": "passed",
+  "errors": [],
+  "manifest_hashes": {
+    "labels.json": "077b6a959c46774ba1568e3ca6692d26609ea022134c572be38fe5d306bb0e6f",
+    "splits.json": "deea689f4239fec376a2489e086eae84a89a8bb1c29a644501f8e3ae2f0a5337"
+  },
+  "summary": {
+    "sample_count": 20,
+    "project_count": 12,
+    "split_counts": {
+      "development": 12,
+      "test": 8
+    },
+    "category_counts": {
+      "all": {
+        "reentrancy": {
+          "absent": 16,
+          "present": 4,
+          "unknown": 0
+        },
+        "access_control": {
+          "absent": 12,
+          "present": 7,
+          "unknown": 1
+        },
+        "unchecked_external_call": {
+          "absent": 16,
+          "present": 4,
+          "unknown": 0
+        }
+      },
+      "development": {
+        "reentrancy": {
+          "absent": 10,
+          "present": 2,
+          "unknown": 0
+        },
+        "access_control": {
+          "absent": 7,
+          "present": 5,
+          "unknown": 0
+        },
+        "unchecked_external_call": {
+          "absent": 10,
+          "present": 2,
+          "unknown": 0
+        }
+      },
+      "test": {
+        "reentrancy": {
+          "absent": 6,
+          "present": 2,
+          "unknown": 0
+        },
+        "access_control": {
+          "absent": 5,
+          "present": 2,
+          "unknown": 1
+        },
+        "unchecked_external_call": {
+          "absent": 6,
+          "present": 2,
+          "unknown": 0
+        }
+      }
+    },
+    "target_negative_sample_count": 5
+  },
+  "compilation": [
+    {
+      "id": "SCA-001",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 0.4633
+    },
+    {
+      "id": "SCA-002",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 0.5123
+    },
+    {
+      "id": "SCA-003",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 2,
+      "errors": [],
+      "warning_count": 3,
+      "elapsed_seconds": 0.487
+    },
+    {
+      "id": "SCA-004",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 2,
+      "errors": [],
+      "warning_count": 3,
+      "elapsed_seconds": 0.51
+    },
+    {
+      "id": "SCA-005",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 2,
+      "elapsed_seconds": 0.5064
+    },
+    {
+      "id": "SCA-006",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.5572
+    },
+    {
+      "id": "SCA-007",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.501
+    },
+    {
+      "id": "SCA-008",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.4593
+    },
+    {
+      "id": "SCA-009",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.4474
+    },
+    {
+      "id": "SCA-010",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 2,
+      "elapsed_seconds": 0.4544
+    },
+    {
+      "id": "SCA-011",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 2,
+      "elapsed_seconds": 0.4559
+    },
+    {
+      "id": "SCA-012",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.4525
+    },
+    {
+      "id": "SCA-013",
+      "compiler": "0.4.25",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.25+commit.59dbf8f1.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.469
+    },
+    {
+      "id": "SCA-014",
+      "compiler": "0.4.25",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.25+commit.59dbf8f1.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.514
+    },
+    {
+      "id": "SCA-015",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 4,
+      "elapsed_seconds": 0.4584
+    },
+    {
+      "id": "SCA-016",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 0.4569
+    },
+    {
+      "id": "SCA-017",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.4614
+    },
+    {
+      "id": "SCA-018",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 3,
+      "elapsed_seconds": 0.4606
+    },
+    {
+      "id": "SCA-019",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.4663
+    },
+    {
+      "id": "SCA-020",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 0.4674
+    }
+  ],
+  "compiler_artifacts": {
+    "0.4.24": {
+      "sha256": "665675b9e0431c2572d59d6a7112afbdc752732ea0ce9aecf1a1855f28e02a09"
+    },
+    "0.4.25": {
+      "sha256": "c9b268750506b88fe71371100050e9dd1e7edcf8f69da34d1cd09557ecb24580"
+    }
+  },
+  "slither_compatibility_smoke": {
+    "sample_id": "SCA-001",
+    "version": "0.11.6",
+    "compiler": "0.4.24",
+    "success": true,
+    "reported_checks": [
+      "low-level-calls",
+      "reentrancy-eth",
+      "solc-version"
+    ]
+  }
+}

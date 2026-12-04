@@ -1,0 +1,496 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-04T09:09:52.904622+00:00",
+  "method": "rules",
+  "rule_version": "0.1.0",
+  "implementation_sha256": {
+    "backend/models.py": "e7b0369fad9b314ef6271e35413121067387e48073b0e145e081e01044a70d21",
+    "backend/detectors/base.py": "b483f15eec039d869bd6a85214d4294db0ab96d697812a9e6f7b52169fd66a4f",
+    "backend/detectors/rules.py": "04874696f28599c4cecbb974150a0092c9845444922079d1324969afea665d96"
+  },
+  "split": "development",
+  "results": [
+    {
+      "sample_id": "SCA-003",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.4810857500001475,
+      "findings": [
+        {
+          "rule_id": "RULE-A003",
+          "vulnerability_type": "access_control",
+          "severity": "high",
+          "confidence": "medium",
+          "file": "contracts/multiowned/multiowned_vulnerable.audit.sol",
+          "start_line": 33,
+          "end_line": 33,
+          "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+          "evidence": [
+            {
+              "file": "contracts/multiowned/multiowned_vulnerable.audit.sol",
+              "start_line": 33,
+              "end_line": 33,
+              "snippet": "owners[_owner] = msg.sender",
+              "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+            }
+          ],
+          "contract": "MultiOwnable",
+          "function": "newOwner"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "134310adc90878d4640350aa3aefdc8675adfbd86f037674a4e4fd9b9d9cd9b9",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-004",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.47406837600010476,
+      "findings": [],
+      "error": null,
+      "metadata": {
+        "input_sha256": "3968c4441570f81a0706367bf97951dc1905746d7dee16248b35b58e0d5b57d2",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-005",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.43760612500000207,
+      "findings": [
+        {
+          "rule_id": "RULE-A004",
+          "vulnerability_type": "access_control",
+          "severity": "high",
+          "confidence": "low",
+          "file": "contracts/simple_ether_drain/simple_ether_drain.audit.sol",
+          "start_line": 6,
+          "end_line": 6,
+          "description": "公开入口可转出合约全部余额，未发现有效调用者授权检查。",
+          "evidence": [
+            {
+              "file": "contracts/simple_ether_drain/simple_ether_drain.audit.sol",
+              "start_line": 6,
+              "end_line": 6,
+              "snippet": "msg.sender.transfer(this.balance)",
+              "description": "公开入口可转出合约全部余额，未发现有效调用者授权检查。"
+            }
+          ],
+          "contract": "SimpleEtherDrain",
+          "function": "withdrawAllAnyone"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "b9a15ded0fbaf4f8a2e20152b00c203b0abcd513199e25859338c28e36ea3cb1",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-009",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.43794412599982024,
+      "findings": [
+        {
+          "rule_id": "RULE-A002",
+          "vulnerability_type": "access_control",
+          "severity": "high",
+          "confidence": "low",
+          "file": "contracts/simple_suicide/simple_suicide.audit.sol",
+          "start_line": 6,
+          "end_line": 6,
+          "description": "公开可达的 selfdestruct/suicide 未发现有效调用者授权检查。",
+          "evidence": [
+            {
+              "file": "contracts/simple_suicide/simple_suicide.audit.sol",
+              "start_line": 6,
+              "end_line": 6,
+              "snippet": "selfdestruct(msg.sender)",
+              "description": "公开可达的 selfdestruct/suicide 未发现有效调用者授权检查。"
+            }
+          ],
+          "contract": "SimpleSuicide",
+          "function": "sudicideAnyone"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "dddeab573240cc72af1c804d74fabeef7e8478c96d9b746f3b4b03d0ffbe1662",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-010",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.4474119999999857,
+      "findings": [
+        {
+          "rule_id": "RULE-A002",
+          "vulnerability_type": "access_control",
+          "severity": "high",
+          "confidence": "low",
+          "file": "contracts/suicide_multitx/suicide_multitx_feasible.audit.sol",
+          "start_line": 16,
+          "end_line": 16,
+          "description": "公开可达的 selfdestruct/suicide 未发现有效调用者授权检查。",
+          "evidence": [
+            {
+              "file": "contracts/suicide_multitx/suicide_multitx_feasible.audit.sol",
+              "start_line": 16,
+              "end_line": 16,
+              "snippet": "selfdestruct(msg.sender)",
+              "description": "公开可达的 selfdestruct/suicide 未发现有效调用者授权检查。"
+            }
+          ],
+          "contract": "SuicideMultiTxFeasible",
+          "function": "run"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "c716e8d1d1bb97d4cc807bb8efe39ae964f2d81fa141c20115d78a4601796467",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-011",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.44623283300006733,
+      "findings": [
+        {
+          "rule_id": "RULE-A002",
+          "vulnerability_type": "access_control",
+          "severity": "high",
+          "confidence": "low",
+          "file": "contracts/suicide_multitx/suicide_multitx_infeasible.audit.sol",
+          "start_line": 16,
+          "end_line": 16,
+          "description": "公开可达的 selfdestruct/suicide 未发现有效调用者授权检查。",
+          "evidence": [
+            {
+              "file": "contracts/suicide_multitx/suicide_multitx_infeasible.audit.sol",
+              "start_line": 16,
+              "end_line": 16,
+              "snippet": "selfdestruct(msg.sender)",
+              "description": "公开可达的 selfdestruct/suicide 未发现有效调用者授权检查。"
+            }
+          ],
+          "contract": "SuicideMultiTxFeasible",
+          "function": "run"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "680fb8eff2ba619d383ff8947dfc17d7ee35a217659d853c8ae54007c0908642",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-012",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.44658258299978115,
+      "findings": [
+        {
+          "rule_id": "RULE-A001",
+          "vulnerability_type": "access_control",
+          "severity": "high",
+          "confidence": "medium",
+          "file": "contracts/consensys_security_examples/mycontract.audit.sol",
+          "start_line": 18,
+          "end_line": 18,
+          "description": "条件使用 tx.origin 判断交易发起者，可能被恶意中间合约绕过授权。",
+          "evidence": [
+            {
+              "file": "contracts/consensys_security_examples/mycontract.audit.sol",
+              "start_line": 18,
+              "end_line": 18,
+              "snippet": "tx.origin",
+              "description": "条件使用 tx.origin 判断交易发起者，可能被恶意中间合约绕过授权。"
+            }
+          ],
+          "contract": "MyContract",
+          "function": "sendTo"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "8057285121060b9e8f67545bceb4e9cfb0bc584385d308f23717a339469ea57d",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-013",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.4458701249996011,
+      "findings": [],
+      "error": null,
+      "metadata": {
+        "input_sha256": "29962d3210b8cbf75571ce4a44f7941b869182373bd7556450b6e9235e35b783",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.25",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.25+commit.59dbf8f1.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-015",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.45577070800027286,
+      "findings": [
+        {
+          "rule_id": "RULE-R001",
+          "vulnerability_type": "reentrancy",
+          "severity": "high",
+          "confidence": "medium",
+          "file": "contracts/trailofbits_reentrancy/reentrancy_simple.audit.sol",
+          "start_line": 24,
+          "end_line": 24,
+          "description": "状态已被读取，但在可回调的外部调用之后才更新；存在重入风险模式。",
+          "evidence": [
+            {
+              "file": "contracts/trailofbits_reentrancy/reentrancy_simple.audit.sol",
+              "start_line": 24,
+              "end_line": 24,
+              "snippet": "msg.sender.call.value(userBalance[msg.sender])()",
+              "description": "状态已被读取，但在可回调的外部调用之后才更新；存在重入风险模式。"
+            },
+            {
+              "file": "contracts/trailofbits_reentrancy/reentrancy_simple.audit.sol",
+              "start_line": 24,
+              "end_line": 24,
+              "snippet": "msg.sender.call.value(userBalance[msg.sender])()",
+              "description": "实际外部调用位置"
+            },
+            {
+              "file": "contracts/trailofbits_reentrancy/reentrancy_simple.audit.sol",
+              "start_line": 27,
+              "end_line": 27,
+              "snippet": "userBalance[msg.sender] = 0",
+              "description": "外部调用后的相关状态更新"
+            }
+          ],
+          "contract": "Reentrance",
+          "function": "withdrawBalance"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "adf37367ebee7c0723171e255d570c5b02dd0b5232220fca46a9071d408cc881",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-017",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.4571510840000883,
+      "findings": [
+        {
+          "rule_id": "RULE-R001",
+          "vulnerability_type": "reentrancy",
+          "severity": "high",
+          "confidence": "medium",
+          "file": "contracts/consensys_security_examples/reentrancy_bonus.audit.sol",
+          "start_line": 28,
+          "end_line": 28,
+          "description": "状态已被读取，但在可回调的外部调用之后才更新；存在重入风险模式。",
+          "evidence": [
+            {
+              "file": "contracts/consensys_security_examples/reentrancy_bonus.audit.sol",
+              "start_line": 28,
+              "end_line": 28,
+              "snippet": "withdrawReward(recipient)",
+              "description": "状态已被读取，但在可回调的外部调用之后才更新；存在重入风险模式。"
+            },
+            {
+              "file": "contracts/consensys_security_examples/reentrancy_bonus.audit.sol",
+              "start_line": 19,
+              "end_line": 19,
+              "snippet": "recipient.call.value(amountToWithdraw)(\"\")",
+              "description": "实际外部调用位置"
+            },
+            {
+              "file": "contracts/consensys_security_examples/reentrancy_bonus.audit.sol",
+              "start_line": 29,
+              "end_line": 29,
+              "snippet": "claimedBonus[recipient] = true",
+              "description": "外部调用后的相关状态更新"
+            }
+          ],
+          "contract": "Reentrancy_bonus",
+          "function": "getFirstWithdrawalBonus"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "68e3d7040ef598e88424c08515a9a7b6b0f40a0b2ded916d414616697f70a387",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-019",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.4622779169999376,
+      "findings": [
+        {
+          "rule_id": "RULE-U001",
+          "vulnerability_type": "unchecked_external_call",
+          "severity": "medium",
+          "confidence": "medium",
+          "file": "contracts/etherscan_simple_wallet/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.audit.sol",
+          "start_line": 33,
+          "end_line": 33,
+          "description": "低级调用的成功标志被丢弃，或未在失败时回滚/传播；调用失败可能继续执行。",
+          "evidence": [
+            {
+              "file": "contracts/etherscan_simple_wallet/0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.audit.sol",
+              "start_line": 33,
+              "end_line": 33,
+              "snippet": "_target.call.value(_value)(_data)",
+              "description": "低级调用的成功标志被丢弃，或未在失败时回滚/传播；调用失败可能继续执行。"
+            }
+          ],
+          "contract": "SimpleWallet",
+          "function": "sendMoney"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "a2f2d68d548451110c2237624dce359cd73c2022c5f8c6da261723f56c1b0e2d",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    },
+    {
+      "sample_id": "SCA-020",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.4724508340000284,
+      "findings": [
+        {
+          "rule_id": "RULE-U001",
+          "vulnerability_type": "unchecked_external_call",
+          "severity": "medium",
+          "confidence": "medium",
+          "file": "contracts/ebu_airdrop/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.audit.sol",
+          "start_line": 19,
+          "end_line": 19,
+          "description": "低级调用的成功标志被丢弃，或未在失败时回滚/传播；调用失败可能继续执行。",
+          "evidence": [
+            {
+              "file": "contracts/ebu_airdrop/0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.audit.sol",
+              "start_line": 19,
+              "end_line": 19,
+              "snippet": "caddress.call(id,from,_tos[i],v[i]*1000000000000000000)",
+              "description": "低级调用的成功标志被丢弃，或未在失败时回滚/传播；调用失败可能继续执行。"
+            }
+          ],
+          "contract": "EBU",
+          "function": "transfer"
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "8ae1d295d0abe7f1473ff0526aae53db95ba400f5b62a36ba43b973068244556",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "success": 12,
+    "error": 0,
+    "findings": 10
+  }
+}
