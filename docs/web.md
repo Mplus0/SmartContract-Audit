@@ -41,7 +41,7 @@ docker compose -f docker/compose.yml restart backend
 
 ### 实验结果
 
-- 读取 `experiments/results/*/evaluation.json`，当前提供 `baseline-test-v1`。
+- 从实验目录读取 `evaluation.json`。实验选择器提供 `baseline-test-v2`（16 份测试合约）及 `baseline-test-v1`（8 份）。可以用 `/#/results?run=baseline-test-v2` 或 `/#/results?run=baseline-test-v1` 直接打开指定报告。
 - 展示 Precision、Recall、F1、TP/FP/TN/FN、FPR/FNR、分类 F1、整轮耗时、Token 与 API 估算区间。
 - 支持漏洞类别与共同成功/各方法可用口径切换；零与 null 分开，未知标签不计入阴性。
 - 误报、漏报与未知标签告警分别筛选，证据抽屉展示标签理由、来源和源码位置。

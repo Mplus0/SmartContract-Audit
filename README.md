@@ -1,8 +1,8 @@
 # SmartContract-Audit
 
-Solidity 智能合约漏洞检测与 AI 辅助审计期末项目，当前已完成 Baseline 基础环境、首批数据集整理，以及三种独立检测模块和统一审计报告服务。
+Solidity 智能合约漏洞检测与 AI 辅助审计期末项目，当前已完成 Baseline 基础环境、40 份公开合约的数据集整理，以及三种独立检测模块和统一审计报告服务。
 后端、Slither、Solidity 编译器与 Foundry 共用一个 Linux 开发容器；Vue 前端在宿主机运行。
-当前 API 仅提供环境健康检查，没有审计业务接口。
+后端提供合约审计、实验结果及案例查询接口。
 
 ## 1. 安装前提
 
@@ -98,7 +98,7 @@ docker compose -f docker/compose.yml down
 首次创建卷时会复制镜像预装的两个版本。需要恢复初始状态时执行 `docker compose -f docker/compose.yml down -v`，这会删除该编译器缓存卷。
 容器以 root 运行以简化工具安装；Ubuntu / WSL 绑定目录中的新生成文件可能归 root 所有，可在宿主机按需调整所有者。
 
-前端当前仍是空骨架，尚不能直接运行 `npm install` / `npm run dev`。后续完善 Vue 工程后在宿主机启动，不增加前端容器。
+Vue 前端可在宿主机构建或以开发模式启动，命令见第 16 节。
 最小 API 入口已允许来自 `http://localhost:5173` 和 `http://127.0.0.1:5173` 的开发跨域请求。
 
 ## 5. 环境验证
@@ -221,11 +221,11 @@ Foundry 使用 [官方镜像](https://getfoundry.sh/introduction/installation/#d
 Ubuntu、Windows / WSL2 以及 `linux/amd64` 尚未实机运行验证；两种基础镜像均已确认包含 amd64 / arm64 清单。
 上述 2026-12-03 环境验证使用不含密钥的模板值，未调用实际 LLM API；该记录不是漏洞检测对照实验结果。
 
-## 8. 首批数据集（开发清单 3.1）
+## 8. Baseline 数据集（开发清单 3.1）
 
-首批整理 20 份公开合约样本，覆盖三类目标漏洞，包含 5 份目标范围内的负样本。
+两批共 40 份公开合约，覆盖三类目标漏洞，包含 11 份目标范围内的负样本。
 原始源码、去注释检测输入、固定来源提交、标签证据、编译器版本和哈希保存在 `datasets/`。
-按底层项目/案例家族划分开发集 12 份、测试集 8 份，目前为待团队复核的草案。
+按 25 个底层项目/案例家族划分开发集 24 份、测试集 16 份，目前为待团队复核的草案。
 
 ```bash
 docker compose -f docker/compose.yml exec backend python -m backend.services.dataset
@@ -255,7 +255,7 @@ Slither 模块复用统一输入/结果接口，独立执行真实分析，支�
 docker compose -f docker/compose.yml exec -e QEMU_LD_PREFIX=/usr/x86_64-linux-gnu backend python -m backend.detectors.slither --dataset-split development --output experiments/results/slither-development.json
 ```
 
-当前开发集汇总为 12 份成功、0 份执行失败、11 条目标范围发现；测试集未运行。
+首批开发集历史汇总为 12 份成功、0 份执行失败、11 条目标范围发现，当前测试集结果见第 13 节。
 Solidity 0.4.x 自动选择官方 legacy AST 兼容选项，其他版本使用默认 AST，沿用原始源码和编译器版本。
 完整映射、71 项测试记录及已知误报/漏报见 [Slither 检测说明](docs/slither.md)。
 
@@ -268,7 +268,7 @@ Solidity 0.4.x 自动选择官方 legacy AST 兼容选项，其他版本使用�
 docker compose -f docker/compose.yml exec backend python -m backend.services.audit --reports experiments/results/llm-development.json --output experiments/results/llm-development-unified.json
 ```
 
-当前开发集 12/12 成功、10 条发现；单份验证与开发集共 13 次真实请求。98 项自动测试通过，自动测试不消耗 LLM API 额度。
+首批开发集 12/12 成功、10 条发现；单份验证与开发集共 13 次真实请求。98 项自动测试通过，自动测试不消耗 LLM API 额度。
 真实 LLM 检测默认读取本地 `.env`，无需为 CLI 重建容器。新的实验会调用 API 并计费，请另存报告；历史数据使用统一服务离线导入。
 完整配置、费用估算、异常处理、模型版本局限及一处标签争议见 [LLM 检测说明](docs/llm.md)。当前 Web 平台与业务 API 见第 16 节。
 
@@ -285,7 +285,11 @@ docker compose -f docker/compose.yml exec backend python -m backend.services.aud
 
 ## 13. 对照实验与结果分析（开发清单 3.6）
 
-已完成 8 份测试合约 × 三种方法的真实检测，24/24 成功。每种方法评价 23 个已知标签组合，1 个未知标签排除；规则、Slither、LLM 的 F1 分别为 90.91%、80.00%、100.00%。漏报分别为 1、2、0 次，均发生在访问控制类别，已计分误报均为 0。
+测试集 16 份，三种方法共 48 条真实执行记录，46 条成功、2 条失败。每份合约逐类评估，共 14 个阳性、33 个阴性和 1 个未知（SCA-018 的访问控制）。
+
+v2 共同成功口径的 F1 分别为 Rules 81.82%、Slither 70.00%、LLM 88.00%。用量、费用及逐样本结果见 [v2 报告](experiments/results/baseline-test-v2/analysis.md)。
+
+v1 已完成 8 份测试合约 × 三种方法的真实检测，24/24 成功。每种方法评价 23 个已知标签组合，1 个未知标签排除；规则、Slither、LLM 的 F1 分别为 90.91%、80.00%、100.00%。漏报分别为 1、2、0 次，均发生在访问控制类别，已计分误报均为 0。
 
 代码、源码、标签、划分和模型公共配置已保存实验快照。支持断点续跑、离线重算，导出 JSON、CSV 和 PNG/SVG 图表。
 
@@ -294,7 +298,7 @@ docker compose -f docker/compose.yml exec backend python -m backend.services.aud
 docker compose -f docker/compose.yml exec -T backend python -m experiments.run --output experiments/results/baseline-test-v1 --analyze-only
 ```
 
-完整口径、耗时费用、典型漏报和研究限制见 [实验说明](docs/experiments.md)，实际报告见 [本轮分析](experiments/results/baseline-test-v1/analysis.md)。小规模公开样本上的结果不代表普遍检测能力；标签仍待团队人工复核。本次按要求未额外运行测试。
+完整口径、耗时费用、典型漏报和研究限制见 [实验说明](docs/experiments.md)，首轮报告见 [v1 分析](experiments/results/baseline-test-v1/analysis.md)。小规模公开样本上的结果不代表普遍检测能力；标签仍待团队人工复核。
 
 ## 14. 漏洞修复验证（开发清单 3.7）
 

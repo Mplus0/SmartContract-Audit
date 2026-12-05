@@ -1,80 +1,79 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T08:25:22.270290+00:00",
+  "generated_at": "2026-12-05T07:56:17.855009+00:00",
   "environment": {
     "system": "Linux",
-    "architecture": "aarch64",
+    "architecture": "x86_64",
     "python": "3.11.14",
-    "qemu_ld_prefix": "/usr/x86_64-linux-gnu",
-    "qemu_version": "qemu-x86_64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+    "qemu_ld_prefix": null
   },
   "structural_validation": "passed",
   "errors": [],
   "manifest_hashes": {
-    "labels.json": "077b6a959c46774ba1568e3ca6692d26609ea022134c572be38fe5d306bb0e6f",
-    "splits.json": "deea689f4239fec376a2489e086eae84a89a8bb1c29a644501f8e3ae2f0a5337"
+    "labels.json": "653edfa7f526618e64d85ea99ded76816eaf711d121ab3d03ccc78b63be6b823",
+    "splits.json": "221940c37ee8d7a5650b0030fddfc0a88f7050cca46765fc406757634119eb6e"
   },
   "summary": {
-    "sample_count": 20,
-    "project_count": 12,
+    "sample_count": 40,
+    "project_count": 25,
     "split_counts": {
-      "development": 12,
-      "test": 8
+      "development": 24,
+      "test": 16
     },
     "category_counts": {
       "all": {
         "reentrancy": {
-          "absent": 16,
-          "present": 4,
+          "absent": 32,
+          "present": 8,
           "unknown": 0
         },
         "access_control": {
-          "absent": 12,
-          "present": 7,
-          "unknown": 1
+          "absent": 24,
+          "present": 14,
+          "unknown": 2
         },
         "unchecked_external_call": {
-          "absent": 16,
-          "present": 4,
+          "absent": 31,
+          "present": 9,
           "unknown": 0
         }
       },
       "development": {
         "reentrancy": {
-          "absent": 10,
-          "present": 2,
+          "absent": 20,
+          "present": 4,
           "unknown": 0
         },
         "access_control": {
-          "absent": 7,
-          "present": 5,
-          "unknown": 0
+          "absent": 14,
+          "present": 9,
+          "unknown": 1
         },
         "unchecked_external_call": {
-          "absent": 10,
-          "present": 2,
+          "absent": 20,
+          "present": 4,
           "unknown": 0
         }
       },
       "test": {
         "reentrancy": {
-          "absent": 6,
-          "present": 2,
+          "absent": 12,
+          "present": 4,
           "unknown": 0
         },
         "access_control": {
-          "absent": 5,
-          "present": 2,
+          "absent": 10,
+          "present": 5,
           "unknown": 1
         },
         "unchecked_external_call": {
-          "absent": 6,
-          "present": 2,
+          "absent": 11,
+          "present": 5,
           "unknown": 0
         }
       }
     },
-    "target_negative_sample_count": 5
+    "target_negative_sample_count": 11
   },
   "compilation": [
     {
@@ -85,7 +84,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 0,
-      "elapsed_seconds": 0.4633
+      "elapsed_seconds": 1.2476
     },
     {
       "id": "SCA-002",
@@ -95,7 +94,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 0,
-      "elapsed_seconds": 0.5123
+      "elapsed_seconds": 1.2207
     },
     {
       "id": "SCA-003",
@@ -105,7 +104,7 @@
       "bytecode_contract_count": 2,
       "errors": [],
       "warning_count": 3,
-      "elapsed_seconds": 0.487
+      "elapsed_seconds": 1.2339
     },
     {
       "id": "SCA-004",
@@ -115,7 +114,7 @@
       "bytecode_contract_count": 2,
       "errors": [],
       "warning_count": 3,
-      "elapsed_seconds": 0.51
+      "elapsed_seconds": 1.2291
     },
     {
       "id": "SCA-005",
@@ -125,7 +124,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 2,
-      "elapsed_seconds": 0.5064
+      "elapsed_seconds": 1.2285
     },
     {
       "id": "SCA-006",
@@ -135,7 +134,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.5572
+      "elapsed_seconds": 1.2745
     },
     {
       "id": "SCA-007",
@@ -145,7 +144,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.501
+      "elapsed_seconds": 1.2286
     },
     {
       "id": "SCA-008",
@@ -155,7 +154,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.4593
+      "elapsed_seconds": 1.2574
     },
     {
       "id": "SCA-009",
@@ -165,7 +164,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.4474
+      "elapsed_seconds": 1.2333
     },
     {
       "id": "SCA-010",
@@ -175,7 +174,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 2,
-      "elapsed_seconds": 0.4544
+      "elapsed_seconds": 1.2346
     },
     {
       "id": "SCA-011",
@@ -185,7 +184,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 2,
-      "elapsed_seconds": 0.4559
+      "elapsed_seconds": 1.2903
     },
     {
       "id": "SCA-012",
@@ -195,7 +194,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.4525
+      "elapsed_seconds": 1.3261
     },
     {
       "id": "SCA-013",
@@ -205,7 +204,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.469
+      "elapsed_seconds": 1.2612
     },
     {
       "id": "SCA-014",
@@ -215,7 +214,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.514
+      "elapsed_seconds": 1.2446
     },
     {
       "id": "SCA-015",
@@ -225,7 +224,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 4,
-      "elapsed_seconds": 0.4584
+      "elapsed_seconds": 1.2849
     },
     {
       "id": "SCA-016",
@@ -235,7 +234,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 0,
-      "elapsed_seconds": 0.4569
+      "elapsed_seconds": 1.2527
     },
     {
       "id": "SCA-017",
@@ -245,7 +244,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.4614
+      "elapsed_seconds": 1.2143
     },
     {
       "id": "SCA-018",
@@ -255,7 +254,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 3,
-      "elapsed_seconds": 0.4606
+      "elapsed_seconds": 1.2598
     },
     {
       "id": "SCA-019",
@@ -265,7 +264,7 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.4663
+      "elapsed_seconds": 1.2677
     },
     {
       "id": "SCA-020",
@@ -275,26 +274,216 @@
       "bytecode_contract_count": 1,
       "errors": [],
       "warning_count": 1,
-      "elapsed_seconds": 0.4674
+      "elapsed_seconds": 1.2392
+    },
+    {
+      "id": "SCA-021",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 2,
+      "elapsed_seconds": 1.2755
+    },
+    {
+      "id": "SCA-022",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 2,
+      "elapsed_seconds": 1.3243
+    },
+    {
+      "id": "SCA-023",
+      "compiler": "0.4.25",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.25+commit.59dbf8f1.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 1.2537
+    },
+    {
+      "id": "SCA-024",
+      "compiler": "0.4.25",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.25+commit.59dbf8f1.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 1.1553
+    },
+    {
+      "id": "SCA-025",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 1.2355
+    },
+    {
+      "id": "SCA-026",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 1.2156
+    },
+    {
+      "id": "SCA-027",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 2,
+      "errors": [],
+      "warning_count": 2,
+      "elapsed_seconds": 1.196
+    },
+    {
+      "id": "SCA-028",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 2,
+      "errors": [],
+      "warning_count": 4,
+      "elapsed_seconds": 1.2035
+    },
+    {
+      "id": "SCA-029",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 26,
+      "elapsed_seconds": 1.0671
+    },
+    {
+      "id": "SCA-030",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 2,
+      "errors": [],
+      "warning_count": 17,
+      "elapsed_seconds": 1.2288
+    },
+    {
+      "id": "SCA-031",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 1.2241
+    },
+    {
+      "id": "SCA-032",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 2,
+      "elapsed_seconds": 1.1265
+    },
+    {
+      "id": "SCA-033",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 1.1542
+    },
+    {
+      "id": "SCA-034",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 2,
+      "elapsed_seconds": 1.077
+    },
+    {
+      "id": "SCA-035",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 4,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 1.2967
+    },
+    {
+      "id": "SCA-036",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 1.2788
+    },
+    {
+      "id": "SCA-037",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 3,
+      "errors": [],
+      "warning_count": 6,
+      "elapsed_seconds": 1.2078
+    },
+    {
+      "id": "SCA-038",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 6,
+      "elapsed_seconds": 1.2385
+    },
+    {
+      "id": "SCA-039",
+      "compiler": "0.4.25",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.25+commit.59dbf8f1.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 2,
+      "errors": [],
+      "warning_count": 0,
+      "elapsed_seconds": 1.1693
+    },
+    {
+      "id": "SCA-040",
+      "compiler": "0.4.24",
+      "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+      "status": "passed",
+      "bytecode_contract_count": 1,
+      "errors": [],
+      "warning_count": 1,
+      "elapsed_seconds": 1.2396
     }
   ],
-  "compiler_artifacts": {
-    "0.4.24": {
-      "sha256": "665675b9e0431c2572d59d6a7112afbdc752732ea0ce9aecf1a1855f28e02a09"
-    },
-    "0.4.25": {
-      "sha256": "c9b268750506b88fe71371100050e9dd1e7edcf8f69da34d1cd09557ecb24580"
-    }
+  "compiler_sha256": {
+    "0.4.24": "665675b9e0431c2572d59d6a7112afbdc752732ea0ce9aecf1a1855f28e02a09",
+    "0.4.25": "c9b268750506b88fe71371100050e9dd1e7edcf8f69da34d1cd09557ecb24580"
   },
-  "slither_compatibility_smoke": {
-    "sample_id": "SCA-001",
-    "version": "0.11.6",
-    "compiler": "0.4.24",
-    "success": true,
-    "reported_checks": [
-      "low-level-calls",
-      "reentrancy-eth",
-      "solc-version"
-    ]
+  "upstream_verification": {
+    "method": "compare fixed git blobs or extracted Markdown blocks and line-preserving comment-stripped bytes",
+    "original_and_audit_pairs_verified": 40,
+    "whitespace_only_or_exact_duplicates": 0
   }
 }

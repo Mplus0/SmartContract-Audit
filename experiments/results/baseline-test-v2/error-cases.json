@@ -1,0 +1,1125 @@
+[
+  {
+    "sample_id": "SCA-007",
+    "method": "llm",
+    "category": "reentrancy",
+    "label": "absent",
+    "predicted": true,
+    "outcome": "FP",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 1,
+    "label_rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
+    "label_locations": [],
+    "label_evidence": [
+      "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_03_wrong_constructorsol"
+    ],
+    "findings": [
+      {
+        "rule_id": "LLM-REENTRANCY",
+        "vulnerability_type": "reentrancy",
+        "severity": "medium",
+        "confidence": "low",
+        "file": "input.sol",
+        "start_line": 23,
+        "end_line": 24,
+        "description": "withdraw 先执行外部转账（msg.sender.transfer），之后才扣减 balances，违反 checks-effects-interactions 顺序。在 0.4.24 中 transfer 只转发 2300 gas，回退函数难以完成再次进入 withdraw 所需的存储写入，因此实际可利用性受限；但若接收方是合约，仍可在回退函数中执行有限逻辑，状态更新滞后于外部交互本身是明确的风险模式。此外 assert/transfer 在余额不足等异常下的行为也缺少显式检查。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 23,
+            "end_line": 24,
+            "snippet": "        msg.sender.transfer(amount);\n        balances[msg.sender] -= amount;",
+            "model_snippet": "msg.sender.transfer(amount);\n        balances[msg.sender] -= amount;",
+            "description": "引用位置与源码核对通过；漏洞判断仍为模型结论。"
+          }
+        ],
+        "contract": "Wallet",
+        "function": "withdraw",
+        "recommendation": "先执行 balances[msg.sender] -= amount（必要时使用 SafeMath 或先检查余额），再向 msg.sender 转账，保证状态变更在外部调用之前完成。"
+      }
+    ],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-007",
+    "method": "slither",
+    "category": "access_control",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "公开 initWallet 可反复覆盖 creator，攻击者随后可调用 migrateTo。",
+    "label_locations": [
+      {
+        "file": "contracts/wallet_family/wallet_03_wrong_constructor.audit.sol",
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "file": "contracts/wallet_family/wallet_03_wrong_constructor.audit.sol",
+        "start_line": 13,
+        "end_line": 13
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_03_wrong_constructorsol"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-008",
+    "method": "rules",
+    "category": "access_control",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "提款额度检查方向反转，零余额用户可提出正数金额，绕过资金归属约束。",
+    "label_locations": [
+      {
+        "file": "contracts/wallet_family/wallet_04_confused_sign.audit.sol",
+        "start_line": 23,
+        "end_line": 23
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_04_confused_signsol"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-008",
+    "method": "slither",
+    "category": "access_control",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "提款额度检查方向反转，零余额用户可提出正数金额，绕过资金归属约束。",
+    "label_locations": [
+      {
+        "file": "contracts/wallet_family/wallet_04_confused_sign.audit.sol",
+        "start_line": 23,
+        "end_line": 23
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_04_confused_signsol"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-018",
+    "method": "slither",
+    "category": "access_control",
+    "label": "unknown",
+    "predicted": true,
+    "outcome": null,
+    "exclusion": "unknown_label",
+    "common_included": false,
+    "finding_count": 1,
+    "label_rationale": "源码明确省略 extra functionality，winner 初始化及剩余资金授权语义不完整，不按无漏洞计分。",
+    "label_locations": [],
+    "label_evidence": [
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+    ],
+    "findings": [
+      {
+        "rule_id": "SLITHER-arbitrary-send-eth",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 27,
+        "end_line": 27,
+        "description": "Lotto.withdrawLeftOver() (input.sol#24-28) sends eth to arbitrary user\n\tDangerous calls:\n\t- msg.sender.send(this.balance) (input.sol#27)\n",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 27,
+            "end_line": 27,
+            "snippet": "msg.sender.send(this.balance)",
+            "description": "Slither node: msg.sender.send(this.balance)",
+            "slither_check": "arbitrary-send-eth",
+            "slither_id": "839b8b80bac935c11629643154adfe885361ea1b4c63f2a492e81c4c1cffd9f3",
+            "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations"
+          },
+          {
+            "file": "input.sol",
+            "start_line": 24,
+            "end_line": 28,
+            "snippet": "function withdrawLeftOver() public {\n         require(payedOut);\n                                             \n         msg.sender.send(this.balance);\n     }",
+            "description": "Slither function: withdrawLeftOver"
+          }
+        ],
+        "contract": "Lotto",
+        "function": "withdrawLeftOver",
+        "recommendation": ""
+      }
+    ],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-033",
+    "method": "llm",
+    "category": "reentrancy",
+    "label": "absent",
+    "predicted": true,
+    "outcome": "FP",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 2,
+    "label_rationale": "独立源码静态复核：无外部回调，或状态先更新/存在回调约束；未发现回调导致重复支出或状态破坏的路径。",
+    "label_locations": [],
+    "label_evidence": [
+      "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_02_refund_nosubsol"
+    ],
+    "findings": [
+      {
+        "rule_id": "LLM-REENTRANCY",
+        "vulnerability_type": "reentrancy",
+        "severity": "medium",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 24,
+        "end_line": 25,
+        "description": "withdraw 先向 msg.sender 转账，再将 balances[msg.sender] 扣除，违反 checks-effects-interactions 顺序，存在状态更新前的外部回调窗口。若接收方为合约，其 fallback 在转账过程中被调用时旧余额仍然有效，理论上可重入 withdraw 重复提款（在 0.4.24 中 transfer 仅转发 2300 gas，重入调用因 gas 不足通常失败，因此实际可利用性受限，但该顺序仍是脆弱模式，若后续把 transfer 改为 call 或调整 gas 转发即可被利用）。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 24,
+            "end_line": 25,
+            "snippet": "        msg.sender.transfer(amount);\n        balances[msg.sender] -= amount;",
+            "model_snippet": "msg.sender.transfer(amount);\n        balances[msg.sender] -= amount;",
+            "description": "引用位置与源码核对通过；漏洞判断仍为模型结论。"
+          }
+        ],
+        "contract": "Wallet",
+        "function": "withdraw",
+        "recommendation": "在转账前先把 balances[msg.sender] -= amount 写入状态，再执行 msg.sender.transfer(amount)；或引入 nonReentrant 互斥锁，并改用 call 时显式检查返回值。"
+      },
+      {
+        "rule_id": "LLM-REENTRANCY",
+        "vulnerability_type": "reentrancy",
+        "severity": "low",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 28,
+        "end_line": 30,
+        "description": "refund 在向 msg.sender 转账前未将 balances[msg.sender] 清零或扣减，余额状态在外部转账之后仍未改变。虽然 0.4.24 的 transfer 仅提供 2300 gas 使同样的重入调用很难成功，但只要调用方以相同方式再次调用 refund（无需重入），就能重复取回同一笔余额，属于“外部调用后可重复支出”的状态不一致模式；任意一次退款的失败回滚也会一并回滚状态，说明状态与转账未正确解耦。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 28,
+            "end_line": 30,
+            "snippet": "    function refund() public {\n        msg.sender.transfer(balances[msg.sender]);\n    }",
+            "model_snippet": "function refund() public {\n        msg.sender.transfer(balances[msg.sender]);\n    }",
+            "description": "引用位置与源码核对通过；漏洞判断仍为模型结论。"
+          }
+        ],
+        "contract": "Wallet",
+        "function": "refund",
+        "recommendation": "在转账前先执行 balances[msg.sender] = 0（或记录后再扣减），把外部转账放到状态更新之后，并考虑加入互斥锁。"
+      }
+    ],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-033",
+    "method": "rules",
+    "category": "access_control",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "refund 不清零调用者余额，存款人可跨多笔交易重复领取同一额度；这是资金归属约束缺失，transfer 的 gas 限制不修复重复提款。",
+    "label_locations": [
+      {
+        "file": "contracts/wallet_family/wallet_02_refund_nosub.audit.sol",
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "file": "contracts/wallet_family/wallet_02_refund_nosub.audit.sol",
+        "start_line": 29,
+        "end_line": 29
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_02_refund_nosubsol"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-033",
+    "method": "slither",
+    "category": "access_control",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "refund 不清零调用者余额，存款人可跨多笔交易重复领取同一额度；这是资金归属约束缺失，transfer 的 gas 限制不修复重复提款。",
+    "label_locations": [
+      {
+        "file": "contracts/wallet_family/wallet_02_refund_nosub.audit.sol",
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "file": "contracts/wallet_family/wallet_02_refund_nosub.audit.sol",
+        "start_line": 29,
+        "end_line": 29
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_02_refund_nosubsol"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-033",
+    "method": "llm",
+    "category": "access_control",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "refund 不清零调用者余额，存款人可跨多笔交易重复领取同一额度；这是资金归属约束缺失，transfer 的 gas 限制不修复重复提款。",
+    "label_locations": [
+      {
+        "file": "contracts/wallet_family/wallet_02_refund_nosub.audit.sol",
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "file": "contracts/wallet_family/wallet_02_refund_nosub.audit.sol",
+        "start_line": 29,
+        "end_line": 29
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_02_refund_nosubsol"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-035",
+    "method": "rules",
+    "category": "access_control",
+    "label": "absent",
+    "predicted": true,
+    "outcome": "FP",
+    "exclusion": null,
+    "common_included": false,
+    "finding_count": 23,
+    "label_rationale": "独立源码静态复核：角色赋值限定于构造/授权入口，提款遵循资金归属或固定受益人；普通公开业务写入不自动视为越权。",
+    "label_locations": [],
+    "label_evidence": [
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/spank_chain_payment.sol",
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+    ],
+    "findings": [
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 397,
+        "end_line": 397,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 397,
+            "end_line": 397,
+            "snippet": "Channels[_lcID].partyAddresses[0] = msg.sender",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 398,
+        "end_line": 398,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 398,
+            "end_line": 398,
+            "snippet": "Channels[_lcID].partyAddresses[1] = _partyI",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 402,
+        "end_line": 402,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 402,
+            "end_line": 402,
+            "snippet": "Channels[_lcID].ethBalances[0] = msg.value",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 405,
+        "end_line": 405,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 405,
+            "end_line": 405,
+            "snippet": "Channels[_lcID].token = HumanStandardToken(_token)",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 407,
+        "end_line": 407,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 407,
+            "end_line": 407,
+            "snippet": "Channels[_lcID].erc20Balances[0] = _balances[1]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 410,
+        "end_line": 410,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 410,
+            "end_line": 410,
+            "snippet": "Channels[_lcID].sequence = 0",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 411,
+        "end_line": 411,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 411,
+            "end_line": 411,
+            "snippet": "Channels[_lcID].confirmTime = _confirmTime",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 414,
+        "end_line": 414,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 414,
+            "end_line": 414,
+            "snippet": "Channels[_lcID].LCopenTimeout = now + _confirmTime",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 415,
+        "end_line": 415,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 415,
+            "end_line": 415,
+            "snippet": "Channels[_lcID].initialDeposit = _balances",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "createChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 474,
+        "end_line": 474,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 474,
+            "end_line": 474,
+            "snippet": "Channels[_lcID].erc20Balances[2] += _balance",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "deposit",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 477,
+        "end_line": 477,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 477,
+            "end_line": 477,
+            "snippet": "Channels[_lcID].ethBalances[2] += msg.value",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "deposit",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 484,
+        "end_line": 484,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 484,
+            "end_line": 484,
+            "snippet": "Channels[_lcID].erc20Balances[3] += _balance",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "deposit",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 487,
+        "end_line": 487,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 487,
+            "end_line": 487,
+            "snippet": "Channels[_lcID].ethBalances[3] += msg.value",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "deposit",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 531,
+        "end_line": 531,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 531,
+            "end_line": 531,
+            "snippet": "Channels[_lcID].isOpen = false",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "consensusCloseChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 732,
+        "end_line": 732,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 732,
+            "end_line": 732,
+            "snippet": "Channels[_lcID].numOpenVC--",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 738,
+        "end_line": 738,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 738,
+            "end_line": 738,
+            "snippet": "Channels[_lcID].ethBalances[0] += virtualChannels[_vcID].ethBalances[0]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 739,
+        "end_line": 739,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 739,
+            "end_line": 739,
+            "snippet": "Channels[_lcID].ethBalances[1] += virtualChannels[_vcID].ethBalances[1]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 741,
+        "end_line": 741,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 741,
+            "end_line": 741,
+            "snippet": "Channels[_lcID].erc20Balances[0] += virtualChannels[_vcID].erc20Balances[0]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 742,
+        "end_line": 742,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 742,
+            "end_line": 742,
+            "snippet": "Channels[_lcID].erc20Balances[1] += virtualChannels[_vcID].erc20Balances[1]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 744,
+        "end_line": 744,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 744,
+            "end_line": 744,
+            "snippet": "Channels[_lcID].ethBalances[0] += virtualChannels[_vcID].ethBalances[1]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 745,
+        "end_line": 745,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 745,
+            "end_line": 745,
+            "snippet": "Channels[_lcID].ethBalances[1] += virtualChannels[_vcID].ethBalances[0]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 747,
+        "end_line": 747,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 747,
+            "end_line": 747,
+            "snippet": "Channels[_lcID].erc20Balances[0] += virtualChannels[_vcID].erc20Balances[1]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "RULE-A003",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 748,
+        "end_line": 748,
+        "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 748,
+            "end_line": 748,
+            "snippet": "Channels[_lcID].erc20Balances[1] += virtualChannels[_vcID].erc20Balances[0]",
+            "description": "公开入口修改了被授权条件引用的状态，未发现有效调用者权限约束。"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "closeVirtualChannel",
+        "recommendation": ""
+      }
+    ],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-035",
+    "method": "slither",
+    "category": "access_control",
+    "label": "absent",
+    "predicted": true,
+    "outcome": "FP",
+    "exclusion": null,
+    "common_included": false,
+    "finding_count": 1,
+    "label_rationale": "独立源码静态复核：角色赋值限定于构造/授权入口，提款遵循资金归属或固定受益人；普通公开业务写入不自动视为越权。",
+    "label_locations": [],
+    "label_evidence": [
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/spank_chain_payment.sol",
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+    ],
+    "findings": [
+      {
+        "rule_id": "SLITHER-arbitrary-send-eth",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 534,
+        "end_line": 534,
+        "description": "LedgerChannel.consensusCloseChannel(bytes32,uint256,uint256[4],string,string) (input.sol#495-546) sends eth to arbitrary user\n\tDangerous calls:\n\t- Channels[_lcID].partyAddresses[0].transfer(_balances[0]) (input.sol#534)\n\t- Channels[_lcID].partyAddresses[1].transfer(_balances[1]) (input.sol#535)\n",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 534,
+            "end_line": 534,
+            "snippet": "Channels[_lcID].partyAddresses[0].transfer(_balances[0])",
+            "description": "Slither node: Channels[_lcID].partyAddresses[0].transfer(_balances[0])",
+            "slither_check": "arbitrary-send-eth",
+            "slither_id": "e639832841cd5d63fb8e121d15d50759a52c72416319caf03ce4dc26e68d4478",
+            "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations"
+          },
+          {
+            "file": "input.sol",
+            "start_line": 535,
+            "end_line": 535,
+            "snippet": "Channels[_lcID].partyAddresses[1].transfer(_balances[1])",
+            "description": "Slither node: Channels[_lcID].partyAddresses[1].transfer(_balances[1])"
+          },
+          {
+            "file": "input.sol",
+            "start_line": 495,
+            "end_line": 546,
+            "snippet": "function consensusCloseChannel(\n         bytes32 _lcID,\n         uint256 _sequence,\n         uint256[4] _balances,                                                                \n         string _sigA,\n         string _sigI\n     )\n         public\n     {\n                                                        \n                                                         \n         require(Channels[_lcID].isOpen == true);\n         uint256 totalEthDeposit = Channels[_lcID].initialDeposit[0] + Channels[_lcID].ethBalances[2] + Channels[_lcID].ethBalances[3];\n         uint256 totalTokenDeposit = Channels[_lcID].initialDeposit[1] + Channels[_lcID].erc20Balances[2] + Channels[_lcID].erc20Balances[3];\n         require(totalEthDeposit == _balances[0] + _balances[1]);\n         require(totalTokenDeposit == _balances[2] + _balances[3]);\n\n         bytes32 _state = keccak256(\n             abi.encodePacked(\n                 _lcID,\n                 true,\n                 _sequence,\n                 uint256(0),\n                 bytes32(0x0),\n                 Channels[_lcID].partyAddresses[0],\n                 Channels[_lcID].partyAddresses[1],\n                 _balances[0],\n                 _balances[1],\n                 _balances[2],\n                 _balances[3]\n             )\n         );\n\n         require(Channels[_lcID].partyAddresses[0] == ECTools.recoverSigner(_state, _sigA));\n         require(Channels[_lcID].partyAddresses[1] == ECTools.recoverSigner(_state, _sigI));\n\n         Channels[_lcID].isOpen = false;\n\n         if(_balances[0] != 0 || _balances[1] != 0) {\n             Channels[_lcID].partyAddresses[0].transfer(_balances[0]);\n             Channels[_lcID].partyAddresses[1].transfer(_balances[1]);\n         }\n\n         if(_balances[2] != 0 || _balances[3] != 0) {\n             require(Channels[_lcID].token.transfer(Channels[_lcID].partyAddresses[0], _balances[2]),\"happyCloseChannel: token transfer failure\");\n             require(Channels[_lcID].token.transfer(Channels[_lcID].partyAddresses[1], _balances[3]),\"happyCloseChannel: token transfer failure\");\n         }\n\n         numChannels--;\n\n         emit DidLCClose(_lcID, _sequence, _balances[0], _balances[1], _balances[2], _balances[3]);\n     }",
+            "description": "Slither function: consensusCloseChannel"
+          }
+        ],
+        "contract": "LedgerChannel",
+        "function": "consensusCloseChannel",
+        "recommendation": ""
+      }
+    ],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-036",
+    "method": "slither",
+    "category": "unchecked_external_call",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "call 的 success 仅控制无副作用的 _amount 表达式；付款失败时仍扣减余额，返回 false 没有回滚或保留债权。",
+    "label_locations": [
+      {
+        "file": "contracts/ethernaut_reentrance/reentrance.audit.sol",
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "file": "contracts/ethernaut_reentrance/reentrance.audit.sol",
+        "start_line": 27,
+        "end_line": 27
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/reentrance.sol",
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-037",
+    "method": "rules",
+    "category": "access_control",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "setExtra 无调用者授权，任何人可将四个付款目标改为自己；owner 随后 fundPuppets 时资金被重定向。",
+    "label_locations": [
+      {
+        "file": "contracts/splitter_puppet/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.audit.sol",
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "file": "contracts/splitter_puppet/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.audit.sol",
+        "start_line": 59,
+        "end_line": 59
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.sol",
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-037",
+    "method": "slither",
+    "category": "access_control",
+    "label": "present",
+    "predicted": false,
+    "outcome": "FN",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 0,
+    "label_rationale": "setExtra 无调用者授权，任何人可将四个付款目标改为自己；owner 随后 fundPuppets 时资金被重定向。",
+    "label_locations": [
+      {
+        "file": "contracts/splitter_puppet/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.audit.sol",
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "file": "contracts/splitter_puppet/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.audit.sol",
+        "start_line": 59,
+        "end_line": 59
+      }
+    ],
+    "label_evidence": [
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.sol",
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+    ],
+    "findings": [],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-038",
+    "method": "rules",
+    "category": "access_control",
+    "label": "absent",
+    "predicted": true,
+    "outcome": "FP",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 1,
+    "label_rationale": "独立源码静态复核：角色赋值限定于构造/授权入口，提款遵循资金归属或固定受益人；普通公开业务写入不自动视为越权。",
+    "label_locations": [],
+    "label_evidence": [
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0x52d2e0f9b01101a59b38a3d05c80b7618aeed984.sol",
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+    ],
+    "findings": [
+      {
+        "rule_id": "RULE-A004",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "low",
+        "file": "input.sol",
+        "start_line": 22,
+        "end_line": 22,
+        "description": "公开入口可转出合约全部余额，未发现有效调用者授权检查。",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 22,
+            "end_line": 22,
+            "snippet": "owner.transfer(this.balance)",
+            "description": "公开入口可转出合约全部余额，未发现有效调用者授权检查。"
+          }
+        ],
+        "contract": "EtherGet",
+        "function": "withdrawEther",
+        "recommendation": ""
+      }
+    ],
+    "error": null
+  },
+  {
+    "sample_id": "SCA-038",
+    "method": "slither",
+    "category": "access_control",
+    "label": "absent",
+    "predicted": true,
+    "outcome": "FP",
+    "exclusion": null,
+    "common_included": true,
+    "finding_count": 2,
+    "label_rationale": "独立源码静态复核：角色赋值限定于构造/授权入口，提款遵循资金归属或固定受益人；普通公开业务写入不自动视为越权。",
+    "label_locations": [],
+    "label_evidence": [
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0x52d2e0f9b01101a59b38a3d05c80b7618aeed984.sol",
+      "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+    ],
+    "findings": [
+      {
+        "rule_id": "SLITHER-arbitrary-send-eth",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 22,
+        "end_line": 22,
+        "description": "EtherGet.withdrawEther() (input.sol#21-23) sends eth to arbitrary user\n\tDangerous calls:\n\t- owner.transfer(this.balance) (input.sol#22)\n",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 22,
+            "end_line": 22,
+            "snippet": "owner.transfer(this.balance)",
+            "description": "Slither node: owner.transfer(this.balance)",
+            "slither_check": "arbitrary-send-eth",
+            "slither_id": "254e49954a7bdd81f6ccd51dd3e1da20f6d8fed9a087dc648b464b6a67fb9661",
+            "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations"
+          },
+          {
+            "file": "input.sol",
+            "start_line": 21,
+            "end_line": 23,
+            "snippet": "function withdrawEther() public {\n        owner.transfer(this.balance);\n    }",
+            "description": "Slither function: withdrawEther"
+          }
+        ],
+        "contract": "EtherGet",
+        "function": "withdrawEther",
+        "recommendation": ""
+      },
+      {
+        "rule_id": "SLITHER-arbitrary-send-eth",
+        "vulnerability_type": "access_control",
+        "severity": "high",
+        "confidence": "medium",
+        "file": "input.sol",
+        "start_line": 27,
+        "end_line": 27,
+        "description": "EtherGet.getTokens(uint256,address) (input.sol#24-29) sends eth to arbitrary user\n\tDangerous calls:\n\t- addr.call.value(0)() (input.sol#27)\n",
+        "evidence": [
+          {
+            "file": "input.sol",
+            "start_line": 27,
+            "end_line": 27,
+            "snippet": "addr.call.value(0 wei)()",
+            "description": "Slither node: addr.call.value(0)()",
+            "slither_check": "arbitrary-send-eth",
+            "slither_id": "0b8c60164746183813b390dffe1360c7db7d0529970c84911060be96dc2c5666",
+            "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations"
+          },
+          {
+            "file": "input.sol",
+            "start_line": 24,
+            "end_line": 29,
+            "snippet": "function getTokens(uint num, address addr) public {\n        for(uint i = 0; i < num; i++){\n                                                \n            addr.call.value(0 wei)();\n        }\n    }",
+            "description": "Slither function: getTokens"
+          }
+        ],
+        "contract": "EtherGet",
+        "function": "getTokens",
+        "recommendation": ""
+      }
+    ],
+    "error": null
+  }
+]
