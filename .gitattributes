@@ -4,3 +4,4 @@ datasets/*.json text eol=lf
 *.py text eol=lf
 requirements.txt text eol=lf
 experiments/results/baseline-test-*/** -text
+experiments/results/extension-test-*/** -text

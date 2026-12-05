@@ -1,6 +1,6 @@
 # SmartContract-Audit
 
-Solidity 智能合约漏洞检测与 AI 辅助审计期末项目，当前已完成 Baseline 基础环境、40 份公开合约的数据集整理，以及三种独立检测模块和统一审计报告服务。
+Solidity 智能合约漏洞检测与 AI 辅助审计期末项目。40 份公开合约按 24 份开发、16 份测试划分。平台支持 Rules、Slither、独立 LLM 和 Slither + LLM 协同复核，提供统一审计报告和四种方法的真实对照实验。
 后端、Slither、Solidity 编译器与 Foundry 共用一个 Linux 开发容器；Vue 前端在宿主机运行。
 后端提供合约审计、实验结果及案例查询接口。
 
@@ -325,3 +325,11 @@ docker compose -f docker/compose.yml exec -T backend python validation/verify.py
 新克隆或修改前端后，在 `frontend` 运行 `npm ci`、`npm run build`（官方 Node.js 24），然后重启后端；开发时可使用 `npm run dev` 的 5173 端口。
 
 任务逐条持久化，刷新查询原任务；服务中断后不会自动重发 LLM 请求。新增 7 项 Web 接口测试、既有回归、前端构建和真实浏览器流程均已通过。具体命令、API、验收记录及单进程本地部署边界见 [Web 运行说明](docs/web.md)。
+
+## 17. Extension 第一阶段 · Slither + LLM
+
+合约审计页支持内置样本和自包含 `.sol` 文件。勾选 **Slither + LLM** 后，Slither 用所选编译器分析源码，DeepSeek 读取带行号的完整源码及结构化目标告警，逐条确认或排除，并可补充具有源码证据的遗漏。页面展示原始告警、逐条复核依据、最终发现和来源。该选项通过服务端配置的 DeepSeek API 发送源码并计费。
+
+实验结果页选择 `extension-test-v1` 即可切换共同成功或各方法可用指标、查询单个合约的复核记录、下载数据。Baseline v1/v2 可从同一菜单查询。[本机合约审计](http://127.0.0.1:8000/#/audit) · [本机四方法对照](http://127.0.0.1:8000/#/results?run=extension-test-v1)
+
+16 份测试合约中，四种方法共同成功 14 份。总体 F1 依次为 Rules 81.82%、Slither 70.00%、独立 LLM 88.00%、协同方法 88.00%。协同成功 15/16，累计 257.56 秒，正式测试 16 次 API 调用，共 21,402 输入和 38,601 输出 Token。SCA-035 的输出截断已计入失败和费用。[完整指标、误差与费用分析](experiments/results/extension-test-v1/analysis.md)

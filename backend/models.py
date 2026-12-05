@@ -7,7 +7,8 @@ import math
 
 
 REPORT_SCHEMA_VERSION = "1.0"
-DETECTION_METHODS = ("rules", "slither", "llm")
+BASELINE_METHODS = ("rules", "slither", "llm")
+DETECTION_METHODS = (*BASELINE_METHODS, "collaborative")
 VULNERABILITY_TYPES = ("reentrancy", "access_control", "unchecked_external_call")
 SEVERITY_LEVELS = ("high", "medium", "low", "informational", "optimization")
 CONFIDENCE_LEVELS = ("high", "medium", "low")

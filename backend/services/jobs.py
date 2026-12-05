@@ -34,6 +34,11 @@ def make_detector(method):
     if method == 'slither':
         from backend.detectors.slither import SlitherDetector
         return SlitherDetector()
+    if method == 'collaborative':
+        from backend.detectors.collaborative import CollaborativeDetector
+        return CollaborativeDetector()
+    if method != 'llm':
+        raise ValueError('未知检测方法')
     from backend.detectors.llm import LLMDetector
     return LLMDetector()
 

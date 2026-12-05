@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import time
 
-from backend.models import AuditInput, DETECTION_METHODS
+from backend.models import AuditInput, BASELINE_METHODS
 from backend.services.audit import build_report, load_report, save_report
 from backend.services.dataset import DATASET_DIR, load_dataset
 from backend.services.evaluator import evaluate
@@ -56,7 +56,7 @@ def freeze(output, split, config, image_id=None):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(p, dest)
     manifest = {'schema_version': '1.0', 'frozen_at': datetime.now(timezone.utc).isoformat(),
-        'split': split, 'methods': list(DETECTION_METHODS), 'samples': samples,
+        'split': split, 'methods': list(BASELINE_METHODS), 'samples': samples,
         'source_split_status': 'draft; frozen for this experiment without changing source',
         'llm_configuration': config.public(), 'code_hashes': hashes,
         'snapshot_hashes': {name: sha(output/name) for name in ('labels.snapshot.json', 'splits.snapshot.json')},

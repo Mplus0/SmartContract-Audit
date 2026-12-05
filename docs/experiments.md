@@ -1,5 +1,7 @@
 # 3.6 对照实验与结果分析
 
+Extension 第一阶段沿用下述样本×类别计分规则，复用 Baseline v2 的 48 条历史记录并新增 16 条端到端协同检测记录。四法共同成功 14 份，协同方法自身成功 15 份。两种统计口径、费用和逐例差异见[四方法实验分析](../experiments/results/extension-test-v1/analysis.md)。
+
 已实现批量实验执行、输入与代码快照、断点保存、标签匹配、混淆矩阵、指标计算、CSV/JSON 和 PNG/SVG 图表导出。入口为 `experiments/run.py`，评价逻辑为 `backend/services/evaluator.py`，指标与图表分别在 `experiments/metrics.py`、`experiments/plots.py`。
 
 首轮测试集实验保存在 `experiments/results/baseline-test-v1`。检测结果逐条写入 `detections.json`，续跑复用已保存记录。按用户要求，本次不额外运行自动测试。实际指标和案例分析见下文。

@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 from statistics import mean, median
-from backend.models import AuditResult, DETECTION_METHODS, VULNERABILITY_TYPES
+from backend.models import AuditResult, BASELINE_METHODS, DETECTION_METHODS, VULNERABILITY_TYPES
 from experiments.metrics import confusion_metrics
 
 
-def evaluate(samples, results, methods=DETECTION_METHODS):
+def evaluate(samples, results, methods=BASELINE_METHODS):
     methods = tuple(methods)
     if not methods or len(set(methods)) != len(methods) or set(methods) - set(DETECTION_METHODS):
         raise ValueError('无效或重复的检测方法')
@@ -66,6 +66,7 @@ def evaluate(samples, results, methods=DETECTION_METHODS):
         usage = [a.get('usage') or {} for a in attempts]
         resources.append({'method': method, 'expected': len(samples), 'executed': len(selected),
             'success': sum(r.status == 'success' for r in selected),
+            'success_rate': sum(r.status == 'success' for r in selected) / len(samples) if samples else None,
             'error': sum(r.status == 'error' for r in selected), 'missing': len(samples) - len(selected),
             'total_seconds': sum(durations), 'mean_seconds': mean(durations) if durations else None,
             'median_seconds': median(durations) if durations else None, 'api_attempts': len(attempts),

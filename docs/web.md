@@ -2,6 +2,10 @@
 
 ## 访问
 
+在合约审计页选择内置样本，或上传单文件并指定 solc 版本，再勾选 **Slither + LLM**。完成后可在「Slither + LLM 复核记录」展开所有原始告警，查看目标告警的确认或排除依据，并通过行号定位源码。最终发现中的 A 编号对应静态告警，L 编号对应模型补充。页面记录模型返回、用量和端到端耗时。
+
+实验结果页的 `extension-test-v1` 展示四种方法，两个 Baseline 快照各展示三种方法。选择「逐样本协同复核」中的测试合约可直接查询历史记录，无需再次调用 API。对应接口为 `GET /api/results/{run_id}/reviews/{sample_id}`。[本机实验页](http://127.0.0.1:8000/#/results?run=extension-test-v1)
+
 前端使用 Vue 3、TypeScript、Naive UI、ECharts 和 Shiki，按 `docs/web-design.md` 的设计实现。三个页面为合约审计、实验结果、漏洞案例。页面数据均来自本地后端接口，不使用模拟检测结果。
 
 已在当前工作区完成生产构建，后端可直接同源提供页面：

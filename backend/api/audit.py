@@ -93,7 +93,7 @@ class StartAudit(BaseModel):
     sample_id: str | None = None
     upload_id: str | None = None
     compiler_version: str = Field(pattern=r'^\d+\.\d+\.\d+$')
-    methods: list[Literal['rules', 'slither', 'llm']] = Field(min_length=1, max_length=3)
+    methods: list[Literal['rules', 'slither', 'llm', 'collaborative']] = Field(min_length=1, max_length=4)
 
 
 @router.post('/audits', status_code=202)

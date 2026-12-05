@@ -1,0 +1,2407 @@
+{
+  "schema_version": "1.0",
+  "report_type": "audit",
+  "generated_at": "2026-12-05T08:46:23.404354+00:00",
+  "taxonomy": {
+    "reentrancy": {
+      "label": "重入漏洞",
+      "swc_ids": [
+        "SWC-107"
+      ]
+    },
+    "access_control": {
+      "label": "访问控制漏洞",
+      "swc_ids": [
+        "SWC-105",
+        "SWC-106",
+        "SWC-115"
+      ]
+    },
+    "unchecked_external_call": {
+      "label": "未检查外部调用",
+      "swc_ids": [
+        "SWC-104"
+      ]
+    }
+  },
+  "severity_levels": [
+    "high",
+    "medium",
+    "low",
+    "informational",
+    "optimization"
+  ],
+  "confidence_levels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "result_statuses": [
+    "success",
+    "error"
+  ],
+  "results": [
+    {
+      "sample_id": "SCA-027",
+      "method": "collaborative",
+      "status": "success",
+      "elapsed_seconds": 5.1384178229999975,
+      "findings": [
+        {
+          "rule_id": "COLLAB-REENTRANCY",
+          "vulnerability_type": "reentrancy",
+          "severity": "high",
+          "confidence": "medium",
+          "file": "input.sol",
+          "start_line": 40,
+          "end_line": 40,
+          "description": "CashOut 在第40行通过 msg.sender.call.value(_am)() 向调用者发起外部调用，而余额扣减在第42行调用成功后才执行；调用期间 balances[msg.sender] 尚未减少，且第37行检查仍基于旧余额，因此可重入重复支取并破坏余额状态，属于典型重入。",
+          "evidence": [
+            {
+              "file": "input.sol",
+              "start_line": 40,
+              "end_line": 40,
+              "snippet": "msg.sender.call.value(_am)()",
+              "description": "Slither node: msg.sender.call.value(_am)()",
+              "slither_check": "reentrancy-eth",
+              "slither_id": "a9e74d60db4977367be1cf8fa9749f84803dd9556fe57cc8b38bcc2b9e316a69",
+              "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1"
+            },
+            {
+              "file": "input.sol",
+              "start_line": 42,
+              "end_line": 42,
+              "snippet": "balances[msg.sender]-=_am",
+              "description": "Slither node: balances[msg.sender] -= _am"
+            },
+            {
+              "file": "input.sol",
+              "start_line": 33,
+              "end_line": 46,
+              "snippet": "function CashOut(uint _am)\n    public\n    payable\n    {\n        if(_am<=balances[msg.sender])\n        {\n                                        \n            if(msg.sender.call.value(_am)())\n            {\n                balances[msg.sender]-=_am;\n                TransferLog.AddMessage(msg.sender,_am,\"CashOut\");\n            }\n        }\n    }",
+              "description": "Slither function: CashOut"
+            }
+          ],
+          "contract": "Private_Bank",
+          "function": "CashOut",
+          "recommendation": ""
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "e1f6245d60b255211dd58f90d97d80b91d6d4dd45ddf840f17fd133b3096d60f",
+        "slither": {
+          "sample_id": "SCA-027",
+          "method": "slither",
+          "status": "success",
+          "elapsed_seconds": 2.4459265770000087,
+          "findings": [
+            {
+              "rule_id": "SLITHER-reentrancy-eth",
+              "vulnerability_type": "reentrancy",
+              "severity": "high",
+              "confidence": "medium",
+              "file": "input.sol",
+              "start_line": 40,
+              "end_line": 40,
+              "description": "Reentrancy in Private_Bank.CashOut(uint256) (input.sol#33-46):\n\tExternal calls:\n\t- msg.sender.call.value(_am)() (input.sol#40)\n\tState variables written after the call(s):\n\t- balances[msg.sender] -= _am (input.sol#42)\n\tPrivate_Bank.balances (input.sol#11) can be used in cross function reentrancies:\n\t- Private_Bank.CashOut(uint256) (input.sol#33-46)\n\t- Private_Bank.Deposit() (input.sol#22-31)\n\t- Private_Bank.balances (input.sol#11)\n",
+              "evidence": [
+                {
+                  "file": "input.sol",
+                  "start_line": 40,
+                  "end_line": 40,
+                  "snippet": "msg.sender.call.value(_am)()",
+                  "description": "Slither node: msg.sender.call.value(_am)()",
+                  "slither_check": "reentrancy-eth",
+                  "slither_id": "a9e74d60db4977367be1cf8fa9749f84803dd9556fe57cc8b38bcc2b9e316a69",
+                  "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1"
+                },
+                {
+                  "file": "input.sol",
+                  "start_line": 42,
+                  "end_line": 42,
+                  "snippet": "balances[msg.sender]-=_am",
+                  "description": "Slither node: balances[msg.sender] -= _am"
+                },
+                {
+                  "file": "input.sol",
+                  "start_line": 33,
+                  "end_line": 46,
+                  "snippet": "function CashOut(uint _am)\n    public\n    payable\n    {\n        if(_am<=balances[msg.sender])\n        {\n                                        \n            if(msg.sender.call.value(_am)())\n            {\n                balances[msg.sender]-=_am;\n                TransferLog.AddMessage(msg.sender,_am,\"CashOut\");\n            }\n        }\n    }",
+                  "description": "Slither function: CashOut"
+                }
+              ],
+              "contract": "Private_Bank",
+              "function": "CashOut",
+              "recommendation": ""
+            }
+          ],
+          "error": null,
+          "metadata": {
+            "input_sha256": "e1f6245d60b255211dd58f90d97d80b91d6d4dd45ddf840f17fd133b3096d60f",
+            "mapping_version": "0.1.0",
+            "compiler_version": "0.4.24",
+            "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+            "slither_version": "0.11.6",
+            "slither_version_output": "0.11.6",
+            "solc_ast_format": "legacy",
+            "return_code": 255,
+            "stderr": "\nDetector: controlled-array-length\nLog (input.sol#52-77) contract sets array length with a user-controlled value:\n\t- History.push(LastMsg) (input.sol#74)\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#array-length-assignment\n\nDetector: reentrancy-eth\nReentrancy in Private_Bank.CashOut(uint256) (input.sol#33-46):\n\tExternal calls:\n\t- msg.sender.call.value(_am)() (input.sol#40)\n\tState variables written after the call(s):\n\t- balances[msg.sender] -= _am (input.sol#42)\n\tPrivate_Bank.balances (input.sol#11) can be used in cross function reentrancies:\n\t- Private_Bank.CashOut(uint256) (input.sol#33-46)\n\t- Private_Bank.Deposit() (input.sol#22-31)\n\t- Private_Bank.balances (input.sol#11)\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1\n\nDetector: solc-version\nVersion constraint ^0.4.19 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- ABIDecodeTwoDimensionalArrayMemory\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- ImplicitConstructorCallvalueCheck\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- SignedArrayStorageCopy\n\t- ABIEncoderV2StorageArrayWithMultiSlotElement\n\t- DynamicConstructorArgumentsClippedABIV2\n\t- UninitializedFunctionPointerInConstructor_0.4.x\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ABIEncoderV2PackedStorage_0.4.x\n\t- ExpExponentCleanup\n\t- EventStructWrongData\n\t- NestedArrayFunctionCallDecoder.\nIt is used by:\n\t- ^0.4.19 (input.sol#7)\nsolc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity\n\nDetector: low-level-calls\nLow level call in Private_Bank.CashOut(uint256) (input.sol#33-46):\n\t- msg.sender.call.value(_am)() (input.sol#40)\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls\n\nDetector: naming-convention\nContract Private_Bank (input.sol#9-50) is not in CapWords\nFunction Private_Bank.Deposit() (input.sol#22-31) is not in mixedCase\nFunction Private_Bank.CashOut(uint256) (input.sol#33-46) is not in mixedCase\nParameter Private_Bank.CashOut(uint256)._am (input.sol#33) is not in mixedCase\nVariable Private_Bank.MinDeposit (input.sol#13) is not in mixedCase\nVariable Private_Bank.TransferLog (input.sol#15) is not in mixedCase\nFunction Log.AddMessage(address,uint256,string) (input.sol#67-75) is not in mixedCase\nParameter Log.AddMessage(address,uint256,string)._adr (input.sol#67) is not in mixedCase\nParameter Log.AddMessage(address,uint256,string)._val (input.sol#67) is not in mixedCase\nParameter Log.AddMessage(address,uint256,string)._data (input.sol#67) is not in mixedCase\nVariable Log.History (input.sol#63) is not in mixedCase\nVariable Log.LastMsg (input.sol#65) is not in mixedCase\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions\n\nDetector: constable-states\nPrivate_Bank.MinDeposit (input.sol#13) should be constant \nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-constant\n\nDetector: external-function\nAddMessage(address,uint256,string) should be declared external:\n\t- Log.AddMessage(address,uint256,string) (input.sol#67-75)\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#public-function-that-could-be-declared-external\ninput.sol analyzed (2 contracts with 102 detectors), 19 result(s) found\n",
+            "stdout": "Multiple frameworks detected: solc, Solc-json. Using solc (highest priority). Use --compile-force-framework to override.\n'solc --version' running\n'solc input.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --allow-paths .,/tmp/slither-audit-eu6bb8ad' running\nCompilation warnings/errors on input.sol:\ninput.sol:17:5: Warning: Defining constructors as functions with the same name as the contract is deprecated. Use \"constructor(...) { ... }\" instead.\n    function Private_Bank(address _log)\n    ^ (Relevant source part starts here and spans across multiple lines).\ninput.sol:17:5: Warning: No visibility specified. Defaulting to \"public\". \n    function Private_Bank(address _log)\n    ^ (Relevant source part starts here and spans across multiple lines).\n\n",
+            "phase": "analysis",
+            "report_available": true,
+            "raw_report": {
+              "success": true,
+              "error": null,
+              "results": {
+                "detectors": [
+                  {
+                    "elements": [
+                      {
+                        "type": "contract",
+                        "name": "Log",
+                        "source_mapping": {
+                          "start": 964,
+                          "length": 434,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            52,
+                            53,
+                            54,
+                            55,
+                            56,
+                            57,
+                            58,
+                            59,
+                            60,
+                            61,
+                            62,
+                            63,
+                            64,
+                            65,
+                            66,
+                            67,
+                            68,
+                            69,
+                            70,
+                            71,
+                            72,
+                            73,
+                            74,
+                            75,
+                            76,
+                            77
+                          ],
+                          "starting_column": 1,
+                          "ending_column": 0
+                        }
+                      },
+                      {
+                        "type": "node",
+                        "name": "History.push(LastMsg)",
+                        "source_mapping": {
+                          "start": 1368,
+                          "length": 21,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            74
+                          ],
+                          "starting_column": 9,
+                          "ending_column": 30
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "function",
+                            "name": "AddMessage",
+                            "source_mapping": {
+                              "start": 1169,
+                              "length": 227,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                67,
+                                68,
+                                69,
+                                70,
+                                71,
+                                72,
+                                73,
+                                74,
+                                75
+                              ],
+                              "starting_column": 5,
+                              "ending_column": 6
+                            },
+                            "type_specific_fields": {
+                              "parent": {
+                                "type": "contract",
+                                "name": "Log",
+                                "source_mapping": {
+                                  "start": 964,
+                                  "length": 434,
+                                  "filename_relative": "input.sol",
+                                  "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                                  "filename_short": "input.sol",
+                                  "is_dependency": false,
+                                  "lines": [
+                                    52,
+                                    53,
+                                    54,
+                                    55,
+                                    56,
+                                    57,
+                                    58,
+                                    59,
+                                    60,
+                                    61,
+                                    62,
+                                    63,
+                                    64,
+                                    65,
+                                    66,
+                                    67,
+                                    68,
+                                    69,
+                                    70,
+                                    71,
+                                    72,
+                                    73,
+                                    74,
+                                    75,
+                                    76,
+                                    77
+                                  ],
+                                  "starting_column": 1,
+                                  "ending_column": 0
+                                }
+                              },
+                              "signature": "AddMessage(address,uint256,string)"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "description": "Log (input.sol#52-77) contract sets array length with a user-controlled value:\n\t- History.push(LastMsg) (input.sol#74)\n",
+                    "markdown": "[Log](input.sol#L52-L77) contract sets array length with a user-controlled value:\n\t- [History.push(LastMsg)](input.sol#L74)\n",
+                    "first_markdown_element": "input.sol#L52-L77",
+                    "id": "567b83be09a099133ff7c3826b4d3d5dfde98ef6afacbef77f9cc08bd1ca1e79",
+                    "check": "controlled-array-length",
+                    "impact": "High",
+                    "confidence": "Medium",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#array-length-assignment"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "function",
+                        "name": "CashOut",
+                        "source_mapping": {
+                          "start": 572,
+                          "length": 342,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            33,
+                            34,
+                            35,
+                            36,
+                            37,
+                            38,
+                            39,
+                            40,
+                            41,
+                            42,
+                            43,
+                            44,
+                            45,
+                            46
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 6
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Private_Bank",
+                            "source_mapping": {
+                              "start": 102,
+                              "length": 860,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18,
+                                19,
+                                20,
+                                21,
+                                22,
+                                23,
+                                24,
+                                25,
+                                26,
+                                27,
+                                28,
+                                29,
+                                30,
+                                31,
+                                32,
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46,
+                                47,
+                                48,
+                                49,
+                                50
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 2
+                            }
+                          },
+                          "signature": "CashOut(uint256)"
+                        }
+                      },
+                      {
+                        "type": "node",
+                        "name": "msg.sender.call.value(_am)()",
+                        "source_mapping": {
+                          "start": 732,
+                          "length": 28,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            40
+                          ],
+                          "starting_column": 16,
+                          "ending_column": 44
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "function",
+                            "name": "CashOut",
+                            "source_mapping": {
+                              "start": 572,
+                              "length": 342,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46
+                              ],
+                              "starting_column": 5,
+                              "ending_column": 6
+                            },
+                            "type_specific_fields": {
+                              "parent": {
+                                "type": "contract",
+                                "name": "Private_Bank",
+                                "source_mapping": {
+                                  "start": 102,
+                                  "length": 860,
+                                  "filename_relative": "input.sol",
+                                  "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                                  "filename_short": "input.sol",
+                                  "is_dependency": false,
+                                  "lines": [
+                                    9,
+                                    10,
+                                    11,
+                                    12,
+                                    13,
+                                    14,
+                                    15,
+                                    16,
+                                    17,
+                                    18,
+                                    19,
+                                    20,
+                                    21,
+                                    22,
+                                    23,
+                                    24,
+                                    25,
+                                    26,
+                                    27,
+                                    28,
+                                    29,
+                                    30,
+                                    31,
+                                    32,
+                                    33,
+                                    34,
+                                    35,
+                                    36,
+                                    37,
+                                    38,
+                                    39,
+                                    40,
+                                    41,
+                                    42,
+                                    43,
+                                    44,
+                                    45,
+                                    46,
+                                    47,
+                                    48,
+                                    49,
+                                    50
+                                  ],
+                                  "starting_column": 1,
+                                  "ending_column": 2
+                                }
+                              },
+                              "signature": "CashOut(uint256)"
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "underlying_type": "external_calls"
+                        }
+                      },
+                      {
+                        "type": "node",
+                        "name": "balances[msg.sender] -= _am",
+                        "source_mapping": {
+                          "start": 792,
+                          "length": 25,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            42
+                          ],
+                          "starting_column": 17,
+                          "ending_column": 42
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "function",
+                            "name": "CashOut",
+                            "source_mapping": {
+                              "start": 572,
+                              "length": 342,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46
+                              ],
+                              "starting_column": 5,
+                              "ending_column": 6
+                            },
+                            "type_specific_fields": {
+                              "parent": {
+                                "type": "contract",
+                                "name": "Private_Bank",
+                                "source_mapping": {
+                                  "start": 102,
+                                  "length": 860,
+                                  "filename_relative": "input.sol",
+                                  "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                                  "filename_short": "input.sol",
+                                  "is_dependency": false,
+                                  "lines": [
+                                    9,
+                                    10,
+                                    11,
+                                    12,
+                                    13,
+                                    14,
+                                    15,
+                                    16,
+                                    17,
+                                    18,
+                                    19,
+                                    20,
+                                    21,
+                                    22,
+                                    23,
+                                    24,
+                                    25,
+                                    26,
+                                    27,
+                                    28,
+                                    29,
+                                    30,
+                                    31,
+                                    32,
+                                    33,
+                                    34,
+                                    35,
+                                    36,
+                                    37,
+                                    38,
+                                    39,
+                                    40,
+                                    41,
+                                    42,
+                                    43,
+                                    44,
+                                    45,
+                                    46,
+                                    47,
+                                    48,
+                                    49,
+                                    50
+                                  ],
+                                  "starting_column": 1,
+                                  "ending_column": 2
+                                }
+                              },
+                              "signature": "CashOut(uint256)"
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "underlying_type": "variables_written",
+                          "variable_name": "balances"
+                        }
+                      }
+                    ],
+                    "description": "Reentrancy in Private_Bank.CashOut(uint256) (input.sol#33-46):\n\tExternal calls:\n\t- msg.sender.call.value(_am)() (input.sol#40)\n\tState variables written after the call(s):\n\t- balances[msg.sender] -= _am (input.sol#42)\n\tPrivate_Bank.balances (input.sol#11) can be used in cross function reentrancies:\n\t- Private_Bank.CashOut(uint256) (input.sol#33-46)\n\t- Private_Bank.Deposit() (input.sol#22-31)\n\t- Private_Bank.balances (input.sol#11)\n",
+                    "markdown": "Reentrancy in [Private_Bank.CashOut(uint256)](input.sol#L33-L46):\n\tExternal calls:\n\t- [msg.sender.call.value(_am)()](input.sol#L40)\n\tState variables written after the call(s):\n\t- [balances[msg.sender] -= _am](input.sol#L42)\n\t[Private_Bank.balances](input.sol#L11) can be used in cross function reentrancies:\n\t- [Private_Bank.CashOut(uint256)](input.sol#L33-L46)\n\t- [Private_Bank.Deposit()](input.sol#L22-L31)\n\t- [Private_Bank.balances](input.sol#L11)\n",
+                    "first_markdown_element": "input.sol#L33-L46",
+                    "id": "a9e74d60db4977367be1cf8fa9749f84803dd9556fe57cc8b38bcc2b9e316a69",
+                    "check": "reentrancy-eth",
+                    "impact": "High",
+                    "confidence": "Medium",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1"
+                  },
+                  {
+                    "elements": [],
+                    "description": "solc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\n",
+                    "markdown": "solc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\n",
+                    "first_markdown_element": "",
+                    "id": "1d687d794f954ee692ca1d58ad5dd8291a8a0b5c0bcc4409d2dd8afb7258e605",
+                    "check": "solc-version",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "pragma",
+                        "name": "^0.4.19",
+                        "source_mapping": {
+                          "start": 76,
+                          "length": 24,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            7
+                          ],
+                          "starting_column": 1,
+                          "ending_column": 25
+                        },
+                        "type_specific_fields": {
+                          "directive": [
+                            "solidity",
+                            "^",
+                            "0.4",
+                            ".19"
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "Version constraint ^0.4.19 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- ABIDecodeTwoDimensionalArrayMemory\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- ImplicitConstructorCallvalueCheck\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- SignedArrayStorageCopy\n\t- ABIEncoderV2StorageArrayWithMultiSlotElement\n\t- DynamicConstructorArgumentsClippedABIV2\n\t- UninitializedFunctionPointerInConstructor_0.4.x\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ABIEncoderV2PackedStorage_0.4.x\n\t- ExpExponentCleanup\n\t- EventStructWrongData\n\t- NestedArrayFunctionCallDecoder.\nIt is used by:\n\t- ^0.4.19 (input.sol#7)\n",
+                    "markdown": "Version constraint ^0.4.19 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- ABIDecodeTwoDimensionalArrayMemory\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- ImplicitConstructorCallvalueCheck\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- SignedArrayStorageCopy\n\t- ABIEncoderV2StorageArrayWithMultiSlotElement\n\t- DynamicConstructorArgumentsClippedABIV2\n\t- UninitializedFunctionPointerInConstructor_0.4.x\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ABIEncoderV2PackedStorage_0.4.x\n\t- ExpExponentCleanup\n\t- EventStructWrongData\n\t- NestedArrayFunctionCallDecoder.\nIt is used by:\n\t- [^0.4.19](input.sol#L7)\n",
+                    "first_markdown_element": "input.sol#L7",
+                    "id": "9848bfcfbac471c7eaef160810f1a351052958f8e468d4572b5efdd17e09fc4b",
+                    "check": "solc-version",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "function",
+                        "name": "CashOut",
+                        "source_mapping": {
+                          "start": 572,
+                          "length": 342,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            33,
+                            34,
+                            35,
+                            36,
+                            37,
+                            38,
+                            39,
+                            40,
+                            41,
+                            42,
+                            43,
+                            44,
+                            45,
+                            46
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 6
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Private_Bank",
+                            "source_mapping": {
+                              "start": 102,
+                              "length": 860,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18,
+                                19,
+                                20,
+                                21,
+                                22,
+                                23,
+                                24,
+                                25,
+                                26,
+                                27,
+                                28,
+                                29,
+                                30,
+                                31,
+                                32,
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46,
+                                47,
+                                48,
+                                49,
+                                50
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 2
+                            }
+                          },
+                          "signature": "CashOut(uint256)"
+                        }
+                      },
+                      {
+                        "type": "node",
+                        "name": "msg.sender.call.value(_am)()",
+                        "source_mapping": {
+                          "start": 732,
+                          "length": 28,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            40
+                          ],
+                          "starting_column": 16,
+                          "ending_column": 44
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "function",
+                            "name": "CashOut",
+                            "source_mapping": {
+                              "start": 572,
+                              "length": 342,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46
+                              ],
+                              "starting_column": 5,
+                              "ending_column": 6
+                            },
+                            "type_specific_fields": {
+                              "parent": {
+                                "type": "contract",
+                                "name": "Private_Bank",
+                                "source_mapping": {
+                                  "start": 102,
+                                  "length": 860,
+                                  "filename_relative": "input.sol",
+                                  "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                                  "filename_short": "input.sol",
+                                  "is_dependency": false,
+                                  "lines": [
+                                    9,
+                                    10,
+                                    11,
+                                    12,
+                                    13,
+                                    14,
+                                    15,
+                                    16,
+                                    17,
+                                    18,
+                                    19,
+                                    20,
+                                    21,
+                                    22,
+                                    23,
+                                    24,
+                                    25,
+                                    26,
+                                    27,
+                                    28,
+                                    29,
+                                    30,
+                                    31,
+                                    32,
+                                    33,
+                                    34,
+                                    35,
+                                    36,
+                                    37,
+                                    38,
+                                    39,
+                                    40,
+                                    41,
+                                    42,
+                                    43,
+                                    44,
+                                    45,
+                                    46,
+                                    47,
+                                    48,
+                                    49,
+                                    50
+                                  ],
+                                  "starting_column": 1,
+                                  "ending_column": 2
+                                }
+                              },
+                              "signature": "CashOut(uint256)"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "description": "Low level call in Private_Bank.CashOut(uint256) (input.sol#33-46):\n\t- msg.sender.call.value(_am)() (input.sol#40)\n",
+                    "markdown": "Low level call in [Private_Bank.CashOut(uint256)](input.sol#L33-L46):\n\t- [msg.sender.call.value(_am)()](input.sol#L40)\n",
+                    "first_markdown_element": "input.sol#L33-L46",
+                    "id": "4fc18ba78eeabc31acd6f31e22f4cbe2bc3e24fd695f5976793a3307fac37d91",
+                    "check": "low-level-calls",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "History",
+                        "source_mapping": {
+                          "start": 1108,
+                          "length": 24,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            63
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 29
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Log",
+                            "source_mapping": {
+                              "start": 964,
+                              "length": 434,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                52,
+                                53,
+                                54,
+                                55,
+                                56,
+                                57,
+                                58,
+                                59,
+                                60,
+                                61,
+                                62,
+                                63,
+                                64,
+                                65,
+                                66,
+                                67,
+                                68,
+                                69,
+                                70,
+                                71,
+                                72,
+                                73,
+                                74,
+                                75,
+                                76,
+                                77
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 0
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "target": "variable",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Variable Log.History (input.sol#63) is not in mixedCase\n",
+                    "markdown": "Variable [Log.History](input.sol#L63) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L63",
+                    "id": "090079b92801e672b64f5cf8142250c73d1664e3eed3713db0903af415c9a693",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "LastMsg",
+                        "source_mapping": {
+                          "start": 1143,
+                          "length": 15,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            65
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 20
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Log",
+                            "source_mapping": {
+                              "start": 964,
+                              "length": 434,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                52,
+                                53,
+                                54,
+                                55,
+                                56,
+                                57,
+                                58,
+                                59,
+                                60,
+                                61,
+                                62,
+                                63,
+                                64,
+                                65,
+                                66,
+                                67,
+                                68,
+                                69,
+                                70,
+                                71,
+                                72,
+                                73,
+                                74,
+                                75,
+                                76,
+                                77
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 0
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "target": "variable",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Variable Log.LastMsg (input.sol#65) is not in mixedCase\n",
+                    "markdown": "Variable [Log.LastMsg](input.sol#L65) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L65",
+                    "id": "09c76985dbe5bf29a2f821cb43652fc650f0254c08215e77779e7a73be035074",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "_adr",
+                        "source_mapping": {
+                          "start": 1189,
+                          "length": 12,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            67
+                          ],
+                          "starting_column": 25,
+                          "ending_column": 37
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "function",
+                            "name": "AddMessage",
+                            "source_mapping": {
+                              "start": 1169,
+                              "length": 227,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                67,
+                                68,
+                                69,
+                                70,
+                                71,
+                                72,
+                                73,
+                                74,
+                                75
+                              ],
+                              "starting_column": 5,
+                              "ending_column": 6
+                            },
+                            "type_specific_fields": {
+                              "parent": {
+                                "type": "contract",
+                                "name": "Log",
+                                "source_mapping": {
+                                  "start": 964,
+                                  "length": 434,
+                                  "filename_relative": "input.sol",
+                                  "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                                  "filename_short": "input.sol",
+                                  "is_dependency": false,
+                                  "lines": [
+                                    52,
+                                    53,
+                                    54,
+                                    55,
+                                    56,
+                                    57,
+                                    58,
+                                    59,
+                                    60,
+                                    61,
+                                    62,
+                                    63,
+                                    64,
+                                    65,
+                                    66,
+                                    67,
+                                    68,
+                                    69,
+                                    70,
+                                    71,
+                                    72,
+                                    73,
+                                    74,
+                                    75,
+                                    76,
+                                    77
+                                  ],
+                                  "starting_column": 1,
+                                  "ending_column": 0
+                                }
+                              },
+                              "signature": "AddMessage(address,uint256,string)"
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "target": "parameter",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Parameter Log.AddMessage(address,uint256,string)._adr (input.sol#67) is not in mixedCase\n",
+                    "markdown": "Parameter [Log.AddMessage(address,uint256,string)._adr](input.sol#L67) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L67",
+                    "id": "448884c0105492c21390b147b3b28938f500bd38e5c7db3e49f77082b4ae5901",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "function",
+                        "name": "AddMessage",
+                        "source_mapping": {
+                          "start": 1169,
+                          "length": 227,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            67,
+                            68,
+                            69,
+                            70,
+                            71,
+                            72,
+                            73,
+                            74,
+                            75
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 6
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Log",
+                            "source_mapping": {
+                              "start": 964,
+                              "length": 434,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                52,
+                                53,
+                                54,
+                                55,
+                                56,
+                                57,
+                                58,
+                                59,
+                                60,
+                                61,
+                                62,
+                                63,
+                                64,
+                                65,
+                                66,
+                                67,
+                                68,
+                                69,
+                                70,
+                                71,
+                                72,
+                                73,
+                                74,
+                                75,
+                                76,
+                                77
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 0
+                            }
+                          },
+                          "signature": "AddMessage(address,uint256,string)"
+                        },
+                        "additional_fields": {
+                          "target": "function",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Function Log.AddMessage(address,uint256,string) (input.sol#67-75) is not in mixedCase\n",
+                    "markdown": "Function [Log.AddMessage(address,uint256,string)](input.sol#L67-L75) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L67-L75",
+                    "id": "66845808355de3f3587edbe6bbedff5a7c9999f313d0d294df63fe67cab6561d",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "contract",
+                        "name": "Private_Bank",
+                        "source_mapping": {
+                          "start": 102,
+                          "length": 860,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            9,
+                            10,
+                            11,
+                            12,
+                            13,
+                            14,
+                            15,
+                            16,
+                            17,
+                            18,
+                            19,
+                            20,
+                            21,
+                            22,
+                            23,
+                            24,
+                            25,
+                            26,
+                            27,
+                            28,
+                            29,
+                            30,
+                            31,
+                            32,
+                            33,
+                            34,
+                            35,
+                            36,
+                            37,
+                            38,
+                            39,
+                            40,
+                            41,
+                            42,
+                            43,
+                            44,
+                            45,
+                            46,
+                            47,
+                            48,
+                            49,
+                            50
+                          ],
+                          "starting_column": 1,
+                          "ending_column": 2
+                        },
+                        "additional_fields": {
+                          "target": "contract",
+                          "convention": "CapWords"
+                        }
+                      }
+                    ],
+                    "description": "Contract Private_Bank (input.sol#9-50) is not in CapWords\n",
+                    "markdown": "Contract [Private_Bank](input.sol#L9-L50) is not in CapWords\n",
+                    "first_markdown_element": "input.sol#L9-L50",
+                    "id": "776e785a6dd52758b05b188fd1fe32d4304aaae7996ab7031af9aea3a2756797",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "MinDeposit",
+                        "source_mapping": {
+                          "start": 182,
+                          "length": 32,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            13
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 37
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Private_Bank",
+                            "source_mapping": {
+                              "start": 102,
+                              "length": 860,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18,
+                                19,
+                                20,
+                                21,
+                                22,
+                                23,
+                                24,
+                                25,
+                                26,
+                                27,
+                                28,
+                                29,
+                                30,
+                                31,
+                                32,
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46,
+                                47,
+                                48,
+                                49,
+                                50
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 2
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "target": "variable",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Variable Private_Bank.MinDeposit (input.sol#13) is not in mixedCase\n",
+                    "markdown": "Variable [Private_Bank.MinDeposit](input.sol#L13) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L13",
+                    "id": "7937f3e4bd2867640b3b3c9e88d9e19a9b9fcee74c5e25a356ef770a54885f8a",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "_data",
+                        "source_mapping": {
+                          "start": 1212,
+                          "length": 12,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            67
+                          ],
+                          "starting_column": 48,
+                          "ending_column": 60
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "function",
+                            "name": "AddMessage",
+                            "source_mapping": {
+                              "start": 1169,
+                              "length": 227,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                67,
+                                68,
+                                69,
+                                70,
+                                71,
+                                72,
+                                73,
+                                74,
+                                75
+                              ],
+                              "starting_column": 5,
+                              "ending_column": 6
+                            },
+                            "type_specific_fields": {
+                              "parent": {
+                                "type": "contract",
+                                "name": "Log",
+                                "source_mapping": {
+                                  "start": 964,
+                                  "length": 434,
+                                  "filename_relative": "input.sol",
+                                  "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                                  "filename_short": "input.sol",
+                                  "is_dependency": false,
+                                  "lines": [
+                                    52,
+                                    53,
+                                    54,
+                                    55,
+                                    56,
+                                    57,
+                                    58,
+                                    59,
+                                    60,
+                                    61,
+                                    62,
+                                    63,
+                                    64,
+                                    65,
+                                    66,
+                                    67,
+                                    68,
+                                    69,
+                                    70,
+                                    71,
+                                    72,
+                                    73,
+                                    74,
+                                    75,
+                                    76,
+                                    77
+                                  ],
+                                  "starting_column": 1,
+                                  "ending_column": 0
+                                }
+                              },
+                              "signature": "AddMessage(address,uint256,string)"
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "target": "parameter",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Parameter Log.AddMessage(address,uint256,string)._data (input.sol#67) is not in mixedCase\n",
+                    "markdown": "Parameter [Log.AddMessage(address,uint256,string)._data](input.sol#L67) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L67",
+                    "id": "88ef89222b78c5ba078f8cd13354a82ff13db1aa11aa346db18dff995e21d93a",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "function",
+                        "name": "Deposit",
+                        "source_mapping": {
+                          "start": 341,
+                          "length": 221,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            22,
+                            23,
+                            24,
+                            25,
+                            26,
+                            27,
+                            28,
+                            29,
+                            30,
+                            31
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 6
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Private_Bank",
+                            "source_mapping": {
+                              "start": 102,
+                              "length": 860,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18,
+                                19,
+                                20,
+                                21,
+                                22,
+                                23,
+                                24,
+                                25,
+                                26,
+                                27,
+                                28,
+                                29,
+                                30,
+                                31,
+                                32,
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46,
+                                47,
+                                48,
+                                49,
+                                50
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 2
+                            }
+                          },
+                          "signature": "Deposit()"
+                        },
+                        "additional_fields": {
+                          "target": "function",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Function Private_Bank.Deposit() (input.sol#22-31) is not in mixedCase\n",
+                    "markdown": "Function [Private_Bank.Deposit()](input.sol#L22-L31) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L22-L31",
+                    "id": "89b42fca8a9684622616a66901b4d843f1e0f1911baa369d3c37cbf9ec6fe43e",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "TransferLog",
+                        "source_mapping": {
+                          "start": 225,
+                          "length": 15,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            15
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 20
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Private_Bank",
+                            "source_mapping": {
+                              "start": 102,
+                              "length": 860,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18,
+                                19,
+                                20,
+                                21,
+                                22,
+                                23,
+                                24,
+                                25,
+                                26,
+                                27,
+                                28,
+                                29,
+                                30,
+                                31,
+                                32,
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46,
+                                47,
+                                48,
+                                49,
+                                50
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 2
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "target": "variable",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Variable Private_Bank.TransferLog (input.sol#15) is not in mixedCase\n",
+                    "markdown": "Variable [Private_Bank.TransferLog](input.sol#L15) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L15",
+                    "id": "b95f7805526a94de1bb801276b3d8d4281b0831e0383e9577e76c3ffd60c9b55",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "function",
+                        "name": "CashOut",
+                        "source_mapping": {
+                          "start": 572,
+                          "length": 342,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            33,
+                            34,
+                            35,
+                            36,
+                            37,
+                            38,
+                            39,
+                            40,
+                            41,
+                            42,
+                            43,
+                            44,
+                            45,
+                            46
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 6
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Private_Bank",
+                            "source_mapping": {
+                              "start": 102,
+                              "length": 860,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18,
+                                19,
+                                20,
+                                21,
+                                22,
+                                23,
+                                24,
+                                25,
+                                26,
+                                27,
+                                28,
+                                29,
+                                30,
+                                31,
+                                32,
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46,
+                                47,
+                                48,
+                                49,
+                                50
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 2
+                            }
+                          },
+                          "signature": "CashOut(uint256)"
+                        },
+                        "additional_fields": {
+                          "target": "function",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Function Private_Bank.CashOut(uint256) (input.sol#33-46) is not in mixedCase\n",
+                    "markdown": "Function [Private_Bank.CashOut(uint256)](input.sol#L33-L46) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L33-L46",
+                    "id": "be349f56c7774108cadb99bc95f2263e6f2d05bacfe652cbd17f4636fcba1e92",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "_val",
+                        "source_mapping": {
+                          "start": 1202,
+                          "length": 9,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            67
+                          ],
+                          "starting_column": 38,
+                          "ending_column": 47
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "function",
+                            "name": "AddMessage",
+                            "source_mapping": {
+                              "start": 1169,
+                              "length": 227,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                67,
+                                68,
+                                69,
+                                70,
+                                71,
+                                72,
+                                73,
+                                74,
+                                75
+                              ],
+                              "starting_column": 5,
+                              "ending_column": 6
+                            },
+                            "type_specific_fields": {
+                              "parent": {
+                                "type": "contract",
+                                "name": "Log",
+                                "source_mapping": {
+                                  "start": 964,
+                                  "length": 434,
+                                  "filename_relative": "input.sol",
+                                  "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                                  "filename_short": "input.sol",
+                                  "is_dependency": false,
+                                  "lines": [
+                                    52,
+                                    53,
+                                    54,
+                                    55,
+                                    56,
+                                    57,
+                                    58,
+                                    59,
+                                    60,
+                                    61,
+                                    62,
+                                    63,
+                                    64,
+                                    65,
+                                    66,
+                                    67,
+                                    68,
+                                    69,
+                                    70,
+                                    71,
+                                    72,
+                                    73,
+                                    74,
+                                    75,
+                                    76,
+                                    77
+                                  ],
+                                  "starting_column": 1,
+                                  "ending_column": 0
+                                }
+                              },
+                              "signature": "AddMessage(address,uint256,string)"
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "target": "parameter",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Parameter Log.AddMessage(address,uint256,string)._val (input.sol#67) is not in mixedCase\n",
+                    "markdown": "Parameter [Log.AddMessage(address,uint256,string)._val](input.sol#L67) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L67",
+                    "id": "cf299a7fd737d25b044f24bab1472ef4ad0e03e2e83f1589cc97dcd942c3b397",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "_am",
+                        "source_mapping": {
+                          "start": 589,
+                          "length": 8,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            33
+                          ],
+                          "starting_column": 22,
+                          "ending_column": 30
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "function",
+                            "name": "CashOut",
+                            "source_mapping": {
+                              "start": 572,
+                              "length": 342,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46
+                              ],
+                              "starting_column": 5,
+                              "ending_column": 6
+                            },
+                            "type_specific_fields": {
+                              "parent": {
+                                "type": "contract",
+                                "name": "Private_Bank",
+                                "source_mapping": {
+                                  "start": 102,
+                                  "length": 860,
+                                  "filename_relative": "input.sol",
+                                  "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                                  "filename_short": "input.sol",
+                                  "is_dependency": false,
+                                  "lines": [
+                                    9,
+                                    10,
+                                    11,
+                                    12,
+                                    13,
+                                    14,
+                                    15,
+                                    16,
+                                    17,
+                                    18,
+                                    19,
+                                    20,
+                                    21,
+                                    22,
+                                    23,
+                                    24,
+                                    25,
+                                    26,
+                                    27,
+                                    28,
+                                    29,
+                                    30,
+                                    31,
+                                    32,
+                                    33,
+                                    34,
+                                    35,
+                                    36,
+                                    37,
+                                    38,
+                                    39,
+                                    40,
+                                    41,
+                                    42,
+                                    43,
+                                    44,
+                                    45,
+                                    46,
+                                    47,
+                                    48,
+                                    49,
+                                    50
+                                  ],
+                                  "starting_column": 1,
+                                  "ending_column": 2
+                                }
+                              },
+                              "signature": "CashOut(uint256)"
+                            }
+                          }
+                        },
+                        "additional_fields": {
+                          "target": "parameter",
+                          "convention": "mixedCase"
+                        }
+                      }
+                    ],
+                    "description": "Parameter Private_Bank.CashOut(uint256)._am (input.sol#33) is not in mixedCase\n",
+                    "markdown": "Parameter [Private_Bank.CashOut(uint256)._am](input.sol#L33) is not in mixedCase\n",
+                    "first_markdown_element": "input.sol#L33",
+                    "id": "e267853f374a4be676847c85941b96c367117ed171e41a98c4ba18aae00830d9",
+                    "check": "naming-convention",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "variable",
+                        "name": "MinDeposit",
+                        "source_mapping": {
+                          "start": 182,
+                          "length": 32,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            13
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 37
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Private_Bank",
+                            "source_mapping": {
+                              "start": 102,
+                              "length": 860,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18,
+                                19,
+                                20,
+                                21,
+                                22,
+                                23,
+                                24,
+                                25,
+                                26,
+                                27,
+                                28,
+                                29,
+                                30,
+                                31,
+                                32,
+                                33,
+                                34,
+                                35,
+                                36,
+                                37,
+                                38,
+                                39,
+                                40,
+                                41,
+                                42,
+                                43,
+                                44,
+                                45,
+                                46,
+                                47,
+                                48,
+                                49,
+                                50
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 2
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "description": "Private_Bank.MinDeposit (input.sol#13) should be constant \n",
+                    "markdown": "[Private_Bank.MinDeposit](input.sol#L13) should be constant \n",
+                    "first_markdown_element": "input.sol#L13",
+                    "id": "f4569490af8412bb2d465a7185141ee7e77153130002fd93eb4f4a0acb48a9da",
+                    "check": "constable-states",
+                    "impact": "Optimization",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-constant"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "function",
+                        "name": "AddMessage",
+                        "source_mapping": {
+                          "start": 1169,
+                          "length": 227,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            67,
+                            68,
+                            69,
+                            70,
+                            71,
+                            72,
+                            73,
+                            74,
+                            75
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 6
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "Log",
+                            "source_mapping": {
+                              "start": 964,
+                              "length": 434,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-eu6bb8ad/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                52,
+                                53,
+                                54,
+                                55,
+                                56,
+                                57,
+                                58,
+                                59,
+                                60,
+                                61,
+                                62,
+                                63,
+                                64,
+                                65,
+                                66,
+                                67,
+                                68,
+                                69,
+                                70,
+                                71,
+                                72,
+                                73,
+                                74,
+                                75,
+                                76,
+                                77
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 0
+                            }
+                          },
+                          "signature": "AddMessage(address,uint256,string)"
+                        }
+                      }
+                    ],
+                    "description": "AddMessage(address,uint256,string) should be declared external:\n\t- Log.AddMessage(address,uint256,string) (input.sol#67-75)\n",
+                    "markdown": "AddMessage(address,uint256,string) should be declared external:\n\t- [Log.AddMessage(address,uint256,string)](input.sol#L67-L75)\n",
+                    "first_markdown_element": "input.sol#L67-L75",
+                    "id": "4c8a4094e2c32c05d0bef5e9b094853cb3f7403b260edf76439824f829f297b6",
+                    "check": "external-function",
+                    "impact": "Optimization",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#public-function-that-could-be-declared-external"
+                  }
+                ]
+              }
+            },
+            "raw_finding_count": 19,
+            "ignored_checks": {
+              "constable-states": 1,
+              "controlled-array-length": 1,
+              "external-function": 1,
+              "low-level-calls": 1,
+              "naming-convention": 12,
+              "solc-version": 2
+            },
+            "ignored_finding_count": 18,
+            "warnings": [
+              "仅将固定映射中的检测项计入三类目标漏洞；其他项保留在原始报告中。"
+            ]
+          }
+        },
+        "alerts": [
+          {
+            "id": "A1",
+            "check": "SLITHER-reentrancy-eth",
+            "category": "reentrancy",
+            "severity": "high",
+            "confidence": "medium",
+            "contract": "Private_Bank",
+            "function": "CashOut",
+            "start_line": 40,
+            "end_line": 40,
+            "related_lines": [
+              [
+                33,
+                46
+              ],
+              [
+                40,
+                40
+              ],
+              [
+                42,
+                42
+              ]
+            ]
+          }
+        ],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-05T08:46:20.711934+00:00",
+            "estimated_cost": {
+              "lower_usd": 0.000326568,
+              "upper_usd": 0.000653136
+            },
+            "usage": {
+              "completion_tokens": 367,
+              "prompt_tokens": 960,
+              "total_tokens": 1327,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": null,
+                "audio_tokens": null,
+                "reasoning_tokens": 267,
+                "rejected_prediction_tokens": null,
+                "text_tokens": null
+              },
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 256,
+                "image_tokens": null,
+                "text_tokens": null
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 704
+            },
+            "raw_response": {
+              "id": "93c73bef-0a73-45d7-a286-c0e60fe2f6a6",
+              "choices": [
+                {
+                  "finish_reason": "stop",
+                  "index": 0,
+                  "logprobs": null,
+                  "message": {
+                    "content": "{\"reviews\":[{\"id\":\"A1\",\"verdict\":\"confirmed\",\"reason\":\"CashOut 在第40行通过 msg.sender.call.value(_am)() 向调用者发起外部调用，而余额扣减在第42行调用成功后才执行；调用期间 balances[msg.sender] 尚未减少，且第37行检查仍基于旧余额，因此可重入重复支取并破坏余额状态，属于典型重入。\"}],\"additions\":[]}",
+                    "refusal": null,
+                    "role": "assistant",
+                    "annotations": null,
+                    "audio": null,
+                    "function_call": null,
+                    "tool_calls": null,
+                    "reasoning_content": "We need answer JSON only. Need review A1. Need independently confirm reentrancy. Code 0.4.24, CashOut checks _am <= balances, then msg.sender.call.value(_am)() before deducting balance. External call to msg.sender can reenter CashOut; balance not yet updated, can repeatedly withdraw. It is classic reentrancy. Need mention external call target arbitrary msg.sender, state update after call. Verified confirmed. Also potential unchecked_external_call? The call return is checked by if, but if fails no revert and no state update; failure handled by not deducting. That's not failure mishandled? In unchecked external call category: low-level call return not checked. Here checked in if, though no revert; semantics: if call fails, no withdrawal. Not a vulnerability in that category. Access control: Log.AddMessage public unrestricted; but not in Private_Bank? No access control boundary? Could be anyone can append log, not relevant financial state. Deposit requires > MinDeposit not >=, maybe not. Additions only for omissions in three categories. Could mention reentrancy duplicates A1 no additions. Need output exactly JSON with reviews and additions. For A1 reason Chinese source依据 concise. Ensure valid JSON. No markdown."
+                  }
+                }
+              ],
+              "created": 1796460381,
+              "model": "deepseek-flash",
+              "object": "chat.completion",
+              "metadata": null,
+              "moderation": null,
+              "service_tier": null,
+              "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+              "usage": {
+                "completion_tokens": 367,
+                "prompt_tokens": 960,
+                "total_tokens": 1327,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": null,
+                  "audio_tokens": null,
+                  "reasoning_tokens": 267,
+                  "rejected_prediction_tokens": null,
+                  "text_tokens": null
+                },
+                "prompt_tokens_details": {
+                  "audio_tokens": null,
+                  "cache_write_tokens": null,
+                  "cached_tokens": 256,
+                  "image_tokens": null,
+                  "text_tokens": null
+                },
+                "prompt_cache_hit_tokens": 256,
+                "prompt_cache_miss_tokens": 704
+              }
+            },
+            "response_id": "93c73bef-0a73-45d7-a286-c0e60fe2f6a6",
+            "response_model": "deepseek-flash",
+            "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+            "finish_reason": "stop",
+            "status": "success",
+            "elapsed_seconds": 2.690416518999996
+          }
+        ],
+        "prompt_version": "collaborative-1.0",
+        "prompt_sha256": "d4e458d6e35f48a06eff8799f7d91053bd088696e38b4ea124c33818a164e0c0",
+        "configuration": {
+          "base_url": "https://api.deepseek.com",
+          "model": "deepseek-flash",
+          "thinking": true,
+          "reasoning_effort": "high",
+          "max_tokens": 8192,
+          "timeout": 120.0,
+          "max_attempts": 2,
+          "retry_delay": 1.0,
+          "max_input_bytes": 200000
+        },
+        "request_sha256": "b83b61538800f80434679e02ec1244a0102a3c79c878cd24efd71c42f1753eb6",
+        "warnings": [
+          "模型结论不等于漏洞利用验证；行号与引用校验不证明漏洞判断正确。"
+        ],
+        "reviews": [
+          {
+            "id": "A1",
+            "verdict": "confirmed",
+            "reason": "CashOut 在第40行通过 msg.sender.call.value(_am)() 向调用者发起外部调用，而余额扣减在第42行调用成功后才执行；调用期间 balances[msg.sender] 尚未减少，且第37行检查仍基于旧余额，因此可重入重复支取并破坏余额状态，属于典型重入。"
+          }
+        ],
+        "addition_count": 0,
+        "finding_origins": [
+          [
+            "A1"
+          ]
+        ],
+        "duplicates_merged": 0,
+        "cost": {
+          "attempt_count": 1,
+          "unknown_cost_attempts": 0,
+          "known_lower_usd": 0.000326568,
+          "known_upper_usd": 0.000653136,
+          "total_cost_known": true,
+          "cost_kind": "estimate_range_not_invoice",
+          "price_snapshot_date": "2026-12-04",
+          "price_source": "https://api-docs.deepseek.com/quick_start/pricing/"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "sample_count": 1,
+    "success": 1,
+    "error": 0,
+    "findings": 1,
+    "by_method": {
+      "collaborative": {
+        "total": 1,
+        "success": 1,
+        "error": 0,
+        "findings": 1
+      }
+    }
+  },
+  "metadata": {
+    "split": "development",
+    "purpose": "review protocol check"
+  }
+}
