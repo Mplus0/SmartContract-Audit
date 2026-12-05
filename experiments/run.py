@@ -98,6 +98,7 @@ def export(output, manifest, results):
             writer.writeheader()
             writer.writerows(rows)
     plot_evaluation(report, output)
+    plot_evaluation(report, output, view='available')
     return report
 
 
@@ -123,7 +124,7 @@ def main():
         from backend.detectors.slither import SlitherDetector
         from backend.detectors.llm import LLMDetector
         config = load_llm_config()
-        config.validate()
+        # 配置错误由 LLMDetector 逐样本记录；不能阻止另外两种方法执行。
         if args.resume:
             manifest = json.loads((output/'manifest.json').read_text())
             verify(output, manifest, config)

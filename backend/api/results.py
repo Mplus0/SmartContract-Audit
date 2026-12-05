@@ -11,7 +11,9 @@ from backend.services.jobs import ROOT
 router = APIRouter(prefix='/api/results', tags=['results'])
 RESULTS = ROOT/'experiments/results'
 ALLOWED = {'evaluation.json', 'detections.json', 'metrics.csv', 'predictions.csv', 'resources.csv',
-           'error-cases.json', 'comparison.png', 'comparison.svg', 'category-f1.png', 'category-f1.svg'}
+           'error-cases.json', 'comparison.png', 'comparison.svg', 'category-f1.png', 'category-f1.svg',
+           'available-comparison.png', 'available-comparison.svg',
+           'available-category-f1.png', 'available-category-f1.svg'}
 
 
 def run_path(run_id):
@@ -25,18 +27,22 @@ def run_path(run_id):
 
 @router.get('')
 def runs():
-    return [{'id': p.name} for p in sorted(RESULTS.iterdir()) if p.is_dir() and (p/'evaluation.json').is_file()]
+    return [{'id': p.name} for p in sorted(RESULTS.iterdir(), reverse=True) if p.is_dir() and (p/'evaluation.json').is_file()]
 
 
 @router.get('/{run_id}')
 def details(run_id: str):
     path = run_path(run_id)
-    evaluation = json.loads((path/'evaluation.json').read_text())
-    manifest = json.loads((path/'manifest.json').read_text())
+    evaluation = json.loads((path/'evaluation.json').read_text(encoding='utf-8'))
+    manifest = json.loads((path/'manifest.json').read_text(encoding='utf-8'))
+    limitations = ['公开小样本，标签待人工复核，不能证明普遍检测能力。']
+    if any(r['error'] or r['missing'] for r in evaluation['resources']):
+        limitations.append('本轮有失败或缺失记录；各方法可用指标不代表完整三方法共同成功对照，失败不计作阴性。')
+    if run_id == 'baseline-test-v1':
+        limitations.append('上次中断可能产生未记录的模型费用，已保存费用区间不包含该未知部分。')
     return {'id': run_id, 'evaluation': evaluation,
             'manifest': {k: manifest[k] for k in ('frozen_at', 'split', 'samples', 'llm_configuration', 'protocol')},
-            'limitations': ['公开小样本，标签待人工复核，不能证明普遍检测能力。',
-                            '上次中断可能产生未记录的模型费用，已保存费用区间不包含该未知部分。']}
+            'limitations': limitations}
 
 
 @router.get('/{run_id}/download/{name}')

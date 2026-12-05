@@ -84,7 +84,7 @@ class FrozenExperimentTests(unittest.TestCase):
             path = Path(directory)/'run'
             config = LLMConfig(api_key='fixture-secret')
             manifest = freeze(path, 'test', config)
-            self.assertEqual(len(manifest['samples']),8)
+            self.assertEqual(len(manifest['samples']),16)
             self.assertNotIn('fixture-secret', (path/'manifest.json').read_text())
             verify(path,manifest,config)
             with self.assertRaises(ValueError):
