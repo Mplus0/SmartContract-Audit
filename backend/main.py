@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.api.audit import router as audit_router
 from backend.api.results import router as results_router
 from backend.api.cases import router as cases_router
+from backend.api import repairs
 from backend.services.jobs import jobs
 
 
@@ -17,6 +18,7 @@ async def lifespan(app):
     if Path('/usr/x86_64-linux-gnu').is_dir():
         os.environ.setdefault('QEMU_LD_PREFIX', '/usr/x86_64-linux-gnu')
     jobs.recover()
+    repairs.recover()
     yield
 
 
@@ -27,6 +29,7 @@ app.add_middleware(CORSMiddleware,
 app.include_router(audit_router)
 app.include_router(results_router)
 app.include_router(cases_router)
+app.include_router(repairs.router)
 
 
 @app.get('/health')

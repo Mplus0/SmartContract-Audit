@@ -2,13 +2,13 @@
 import {ref,onMounted,onUnmounted} from 'vue'
 import {useRoute} from 'vue-router'
 import {NConfigProvider,NMessageProvider,zhCN,dateZhCN} from 'naive-ui'
-import {ShieldCheck,ScanLine,ChartNoAxesCombined,Files,PanelLeftClose,Menu,BookOpen} from 'lucide-vue-next'
+import {ShieldCheck,ScanLine,ChartNoAxesCombined,Files,PanelLeftClose,Menu,BookOpen,Wrench} from 'lucide-vue-next'
 const route=useRoute(),connected=ref(false),mobile=ref(false)
 let interval:ReturnType<typeof setInterval>
 async function health(){try{connected.value=(await fetch('/health')).ok}catch{connected.value=false}}
 onMounted(()=>{health();interval=setInterval(health,20000)});onUnmounted(()=>clearInterval(interval))
 const theme={common:{primaryColor:'#0f766e',primaryColorHover:'#115e59',primaryColorPressed:'#115e59',borderRadius:'6px',fontFamily:'system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',fontSize:'14px',textColorBase:'#172b4d'},Button:{heightMedium:'36px'}}
-const nav=[{path:'/audit',name:'合约审计',icon:ScanLine},{path:'/results',name:'实验结果',icon:ChartNoAxesCombined},{path:'/cases',name:'漏洞案例',icon:Files}]
+const nav=[{path:'/audit',name:'合约审计',icon:ScanLine},{path:'/results',name:'实验结果',icon:ChartNoAxesCombined},{path:'/repair',name:'AI 辅助修复',icon:Wrench},{path:'/cases',name:'漏洞案例',icon:Files}]
 </script>
 <template><NConfigProvider :theme-overrides="theme" :locale="zhCN" :date-locale="dateZhCN"><NMessageProvider><div class="app-shell" @keydown.esc="mobile=false">
 <button v-if="mobile" class="nav-backdrop" aria-label="关闭导航" @click="mobile=false"></button><aside class="sidebar" :class="{open:mobile}">

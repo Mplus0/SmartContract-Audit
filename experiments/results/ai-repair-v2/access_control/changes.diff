@@ -1,0 +1,19 @@
+--- original.sol
++++ candidate.sol
+@@ -1,11 +1,15 @@
+ // SPDX-License-Identifier: MIT
+ pragma solidity 0.8.31;
+ 
+-/// @notice SCA-007 的初始化授权问题最小移植，省略无关存取款代码。
+ contract InitializableWallet {
+     address public creator;
+ 
++    constructor() {
++        creator = msg.sender;
++    }
++
+     function initWallet() external {
++        require(creator == address(0), "already initialized");
+         creator = msg.sender;
+     }
+ 

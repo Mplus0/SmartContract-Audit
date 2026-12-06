@@ -333,3 +333,9 @@ docker compose -f docker/compose.yml exec -T backend python validation/verify.py
 实验结果页选择 `extension-test-v1` 即可切换共同成功或各方法可用指标、查询单个合约的复核记录、下载数据。Baseline v1/v2 可从同一菜单查询。[本机合约审计](http://127.0.0.1:8000/#/audit) · [本机四方法对照](http://127.0.0.1:8000/#/results?run=extension-test-v1)
 
 16 份测试合约中，四种方法共同成功 14 份。总体 F1 依次为 Rules 81.82%、Slither 70.00%、独立 LLM 88.00%、协同方法 88.00%。协同成功 15/16，累计 257.56 秒，正式测试 16 次 API 调用，共 21,402 输入和 38,601 输出 Token。SCA-035 的输出截断已计入失败和费用。[完整指标、误差与费用分析](experiments/results/extension-test-v1/analysis.md)
+
+## 18. Extension 第二阶段 · AI 辅助漏洞修复
+
+在「合约审计」获得有目标发现的协同审计结果，点击「根据协同结果生成修复候选」，填写需要保留的功能。系统复用该次检测，将完整源码、solc 版本、发现和功能要求提供给已配置的 DeepSeek 模型。结果页显示完整 AI 代码、说明、差异、编译诊断和前后协同发现。与教学原始源码及版本匹配的任务还会执行 Foundry 安全和功能回归。有三个历史案例可直接查阅，无需调用 API。[本机 AI 辅助修复](http://127.0.0.1:8000/#/repair)
+
+三份教学合约均生成完整候选并通过 solc 0.8.31 编译。目标发现分别由 1 条降为 0 条，3 项安全和 6 项功能回归全部通过。正式实验 9 次 API 调用，5,435 输入 / 7,508 输出 Token，估算 0.005075442–0.010150884 USD。逐例原文、用量、首次验证失败及同一候选的离线复验均已保存。[实验分析与运行命令](experiments/results/ai-repair-v2/analysis.md) · [逐案例对比](experiments/results/ai-repair-v2/comparison.csv)
