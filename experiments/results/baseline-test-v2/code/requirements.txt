@@ -1,0 +1,14 @@
+# Web API 与开发热重载
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
+python-dotenv==1.2.4
+
+# Solidity 静态分析；官方已合并的固定提交支持 Linux ARM64 原生 solc。
+slither-analyzer==0.11.6
+solc-select @ https://github.com/crytic/solc-select/archive/bb6e4440339fb2bc2e6e13ef5e1a545862eb635a.tar.gz
+
+# 实验统计与 OpenAI 兼容接口 SDK
+pandas==3.1.2
+matplotlib==3.11.2
+openai==3.63.0

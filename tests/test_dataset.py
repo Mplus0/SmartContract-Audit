@@ -10,6 +10,19 @@ from backend.services.dataset import DATASET_DIR, load_dataset, strip_comments, 
 
 
 class DatasetTests(unittest.TestCase):
+    def test_expansion_preserves_original_samples_and_splits(self):
+        frozen = DATASET_DIR.parent / "experiments/results/baseline-test-v1"
+        old = json.loads((frozen / "labels.snapshot.json").read_text(encoding="utf-8"))
+        current = json.loads((DATASET_DIR / "labels.json").read_text(encoding="utf-8"))
+        self.assertEqual(current["samples"][:20], old["samples"])
+        old_splits = json.loads((frozen / "splits.snapshot.json").read_text(encoding="utf-8"))
+        splits = json.loads((DATASET_DIR / "splits.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(current["samples"]), 40)
+        for name, count in (("development", 24), ("test", 16)):
+            self.assertEqual(len(splits[name]), count)
+            self.assertEqual([sid for sid in splits[name] if int(sid[4:]) <= 20], old_splits[name])
+        self.assertTrue(all(s["review"]["human_reviewed"] is False for s in current["samples"][20:]))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name) / "datasets"

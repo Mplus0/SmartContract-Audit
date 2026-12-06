@@ -1,0 +1,21 @@
+--- original.sol
++++ candidate.sol
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: MIT
+ pragma solidity 0.8.31;
+ 
+-/// @notice SCA-014 的低级调用返回值问题，加入付款状态以观察错误后果。
++/// @notice 向固定收款方支付全部余额，并在失败时回滚付款状态。
+ contract UncheckedPayout {
+     address payable public immutable recipient;
+     bool public paid;
+@@ -13,7 +13,7 @@
+     function pay() external {
+         require(!paid, "already paid");
+         paid = true;
+-        // 故意忽略返回值：收款方拒收时仍然标记付款完成。
+-        recipient.call{value: address(this).balance}("");
++        (bool success, ) = recipient.call{value: address(this).balance}("");
++        require(success, "payment failed");
+     }
+ }

@@ -1,19 +1,26 @@
-# 首批 Solidity 数据集（3.1）
+# Baseline Solidity 数据集
 
-收集日期：2026-12-04。共 **20 份公开基准/教学合约样本、12 个底层项目或案例家族**。
-其中 15 份至少含一种已标注目标漏洞，5 份在本次静态复核中未发现三类目标漏洞。
-这是一批流程验证数据，不是生产项目的随机样本，也不是三种检测器的实验结果。
+2026-12-05 扩充至 **40 份合约、25 个项目或案例家族**。开发集 24 份、测试集 16 份。保留 SCA-001 至 SCA-020 的源码、标签和划分，新增 SCA-021 至 SCA-040。29 份至少含一类目标阳性，11 份三类均阴性。所有标签仍待团队人工复核。
+
+| 范围 | 合约 | 重入阳性 | 访问控制阳性 | 未检查调用阳性 | 三类均阴性 | 未知标签 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 新增 | 20 | 4 | 7 | 5 | 6 | 1 |
+| 全集 | 40 | 8 | 14 | 9 | 11 | 2 |
+| 开发集 | 24 | 4 | 9 | 4 | 7 | 1 |
+| 测试集 | 16 | 4 | 5 | 5 | 4 | 1 |
+
+阳性按合约与类别计数，可重叠。测试集 48 个类别标签中，14 个阳性、33 个阴性，另有 1 个未知。
 
 ## 文件与使用方式
 
 - `labels.json`：样本、来源、编译参数和逐类别标签，是数据清单的唯一事实来源。
-- `splits.json`：按底层项目/案例家族划分的草案，开发集 12 份、测试集 8 份。
+- `splits.json`：按底层项目/案例家族划分的草案，开发集 24 份、测试集 16 份。
 - `contracts/<project_id>/*.sol`：未修改的原始源码；SWC 样本从固定提交的 Markdown 代码块直接提取。
 - `contracts/<project_id>/*.audit.sol`：用等长度空格替换注释的检测输入，源码行号和字符位置保持一致，字符串内容不变。
 - `validation.json`：本次实际校验和编译结果；重新运行 `--report` 可更新。
 - `install_compilers.py`：从官方 solc-bin 仓库安装本批需要的两个历史编译器，核验固定 SHA256，不切换全局版本。
 
-**20 份样本各有原始版和去注释输入，共 40 个 Solidity 文件，不能按文件数量当成 40 个样本。**
+**40 份样本各有原始版和去注释输入，共 80 个 Solidity 文件。**
 检测器输入应从 `file` 字段读取 `.audit.sol`，只传入样本 ID 和代码，不传入真实标签、标签理由、原始注释或带有 fixed/vulnerable 提示的文件名。
 三个检测器使用相同输入。保留的合约标识符仍可能包含语义提示，公开样本也可能出现在 LLM 训练数据中，最终报告必须说明这些局限。
 
@@ -37,7 +44,7 @@
 `unknown` 必须从对应类别的指标分母中排除，不得转成 `absent`。
 检测失败、编译失败和 API 失败应单独记录，不得当作无漏洞。
 误报率定义为 FP/(FP+TN)，与 FP/(TP+FP) 不同；分母为零时报告不可计算。
-本批 access_control 有 1 项 unknown（SCA-018），该合约省略初始化/业务逻辑，无法确定剩余资金的授权语义。
+访问控制有 2 项 unknown。SCA-018 省略初始化及业务上下文，SCA-028 的公开初始化入口缺少预期调用者的独立依据。
 
 标签来自公开条目及逐份源码静态复核，不来自待评估的 Slither、规则或 LLM 输出。
 `review.human_reviewed=false` 表示尚未经团队成员复核，不能声称已完成人工双人审计。
@@ -45,7 +52,7 @@
 源码行为按历史 Solidity/EVM 场景分析；selfdestruct 和 transfer/send 的语义不得直接泛化到所有现代链环境。
 本阶段没有运行攻击复现或修复验证，这属于清单 3.7。
 
-## 样本清单
+## 首批样本清单
 
 “无”表示本次目标范围内未发现，“未知”不计分。
 
@@ -72,10 +79,39 @@
 | SCA-019 | 0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.sol | etherscan_simple_wallet | 无 | 无 | 有 | 开发 |
 | SCA-020 | 0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c.sol | ebu_airdrop | 无 | 无 | 有 | 开发 |
 
+## 新增样本清单
+
+来源分别为固定提交的 SWC Registry（10 份）和 SmartBugs Curated（10 份）。合约链接指向固定版原文。最后一列是阳性证据行号，经过去注释后仍与原文一致。逐类别理由、原始与去注释源码的完整 SHA256 见 [labels.json](labels.json)。测试样本逐方法结果见 [v2 实验记录](../experiments/results/baseline-test-v2/analysis.md)。
+
+| ID | 公开合约 / 固定来源 | 项目或案例家族 | 划分 | solc | 证据行 |
+| --- | --- | --- | --- | --- | --- |
+| SCA-021 | [incorrect_constructor_name1.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-118.md#incorrect_constructor_name1sol) | incorrect_constructor | 开发 | 0.4.24 | 访问控制 18,21 |
+| SCA-022 | [incorrect_constructor_name1_fixed.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-118.md#incorrect_constructor_name1_fixedsol) | incorrect_constructor | 开发 | 0.4.24 | 三类均阴性 |
+| SCA-023 | [arbitrary_location_write_simple.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-124.md#arbitrary_location_write_simplesol) | bonus_code_wallet | 开发 | 0.4.25 | 访问控制 20,21,26 |
+| SCA-024 | [arbitrary_location_write_simple_fixed.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-124.md#arbitrary_location_write_simple_fixedsol) | bonus_code_wallet | 开发 | 0.4.25 | 三类均阴性 |
+| SCA-025 | [integer_overflow_mapping_sym_1_fixed.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-101.md#integer_overflow_mapping_sym_1_fixedsol) | swc_safe_arithmetic | 开发 | 0.4.24 | 三类均阴性 |
+| SCA-026 | [integer_overflow_mul_fixed.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-101.md#integer_overflow_mul_fixedsol) | swc_safe_arithmetic | 开发 | 0.4.24 | 三类均阴性 |
+| SCA-027 | [0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12.sol) | bank_log_family | 开发 | 0.4.24 | 重入 40,42 |
+| SCA-028 | [0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol) | bank_log_family | 开发 | 0.4.24 | 重入 63,65 / 访问控制 未知 |
+| SCA-029 | [0x89c1b3807d4c67df034fffb62f3509561218d30b.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0x89c1b3807d4c67df034fffb62f3509561218d30b.sol) | town_crier | 开发 | 0.4.24 | 未检查调用 162,175,180,192 |
+| SCA-030 | [0xec329ffc97d75fe03428ae155fc7793431487f63.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0xec329ffc97d75fe03428ae155fc7793431487f63.sol) | tokensender_owned | 开发 | 0.4.24 | 未检查调用 30 |
+| SCA-031 | [unprotected0.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/access_control/unprotected0.sol) | trailofbits_unprotected | 开发 | 0.4.24 | 访问控制 25,28 |
+| SCA-032 | [incorrect_constructor_name2.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-118.md#incorrect_constructor_name2sol) | incorrect_constructor | 开发 | 0.4.24 | 访问控制 17,20 |
+| SCA-033 | [wallet_02_refund_nosub.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#wallet_02_refund_nosubsol) | wallet_family | 测试 | 0.4.24 | 访问控制 28,29 |
+| SCA-034 | [phishable.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/access_control/phishable.sol) | sigp_security_blog | 测试 | 0.4.24 | 访问控制 20,21 |
+| SCA-035 | [spank_chain_payment.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/spank_chain_payment.sol) | spankchain_payment | 测试 | 0.4.24 | 重入 420,430,436 |
+| SCA-036 | [reentrance.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/reentrance.sol) | ethernaut_reentrance | 测试 | 0.4.24 | 重入 24,27 / 未检查调用 24,27 |
+| SCA-037 | [0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6.sol) | splitter_puppet | 测试 | 0.4.24 | 访问控制 57,59 / 未检查调用 69,71,73,75,102 |
+| SCA-038 | [0x52d2e0f9b01101a59b38a3d05c80b7618aeed984.sol](https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/0x52d2e0f9b01101a59b38a3d05c80b7618aeed984.sol) | etherget | 测试 | 0.4.24 | 未检查调用 27 |
+| SCA-039 | [requirement_simple_fixed.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-123.md#requirement_simple_fixedsol) | swc_requirement | 测试 | 0.4.25 | 三类均阴性 |
+| SCA-040 | [gas_model_fixed.sol](https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-110.md#gas_model_fixedsol) | chainsecurity_gas_model | 测试 | 0.4.24 | 三类均阴性 |
+
+保留 Wallet 和 SIGP 的原测试集归属。两份 Bank/Log 变体同属开发集，构造函数、数组越界写入示例与其修复版本整组分配。测试集包含 SpankChain 支付通道及 Splitter/Puppet 多合约案例。核对了全部固定版本源码，并排查了仅空白不同的重复和候选合约间共享的上游实现。SCA-036 的调用失败处理和 SCA-037 的收款目标权限由源码独立复核补充，上游元数据仅标出这两个样本的另一种阳性。
+
 ## 来源、筛选与划分依据
 
-- [SWC-registry](https://github.com/SmartContractSecurity/SWC-registry)，固定提交 `1b6227074ecd180b374e4844153afdda0332f979`，14 份。
-- [SmartBugs Curated](https://github.com/smartbugs/smartbugs-curated)，固定提交 `230e649123477eff332742a59a1c7cc6dc286cab`，6 份。
+- [SWC-registry](https://github.com/SmartContractSecurity/SWC-registry)，固定提交 `1b6227074ecd180b374e4844153afdda0332f979`，共 24 份。
+- [SmartBugs Curated](https://github.com/smartbugs/smartbugs-curated)，固定提交 `230e649123477eff332742a59a1c7cc6dc286cab`，共 16 份。
 
 来源仓库、固定提交、文件路径、上游链接（原文提供时）、原始源码哈希及检测输入哈希都在 `labels.json` 中。
 SWC 已停止活跃维护，此处仅使用可逐份复核的历史案例，不把条目名称直接当作可靠标签。
@@ -142,7 +178,7 @@ docker compose -f docker/compose.yml exec -e QEMU_LD_PREFIX=/usr/x86_64-linux-gn
 
 下载源使用官方 [solc-bin](https://github.com/argotorg/solc-bin)，原因是本次环境访问 binaries.soliditylang.org 的旧版清单返回 HTTP 403。
 哈希来自官方 linux-amd64/list.json；二进制仅存入 solc-select 缓存卷，不放入 Git。
-本批 20 份样本都是自包含文件，依赖列表为空；编译检查实际生成非空字节码才判定通过。
+40 份样本都是自包含文件，依赖列表为空；编译检查实际生成非空字节码才判定通过。
 默认编译器仍保持原配置，脚本通过单次进程环境选择版本，避免并行任务修改全局版本。
 
 QEMU 与跨架构运行库属于当前容器的软件包，容器重建后需重新执行安装；编译器存储于已有 `solc-cache` 卷，未删除卷时可保留。
@@ -162,9 +198,6 @@ QEMU 会影响耗时；正式实验应固定同一架构和编译环境，记录
 QEMU 包下载较慢，本次通过清华 Debian 镜像取得同一软件包，并核验 Debian 已签名软件包索引中的 SHA256 后安装；没有修改镜像或项目中的软件源配置。
 没有调用 LLM API，没有使用检测器结果生成真实标签，也没有运行 Foundry 攻击/修复测试。
 
-## 当前阶段的后续工作
+## 扩充后的验证与复核
 
-1. 两位成员复核标签证据，优先检查负样本、SCA-008 的额度权限口径、SCA-018 的未知类别及历史语义。
-2. 复核同源分组后冻结正式测试集；使用开发集调试规则和 Prompt。
-3. 接入三种检测器，共用去注释输入；再进行真实对照实验。
-4. 总体计划仍为 30–50 份，本次只完成约定的首批 20 份。
+全部 40 份原始源码和检测输入均已与固定提交逐字节核对。编译器沿用 solc-select，35 份指定 0.4.24，5 份指定 0.4.25。当前运行的环境、逐样本编译状态及清单哈希见 [validation.json](validation.json)。数据集保留 draft 状态，v2 实验单独冻结输入，便于复查。人工复核请优先检查负样本、访问控制未知标签及共享来源关系。

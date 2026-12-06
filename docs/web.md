@@ -2,7 +2,11 @@
 
 ## 访问
 
-前端使用 Vue 3、TypeScript、Naive UI、ECharts 和 Shiki，按 `docs/web-design.md` 的设计实现。三个页面为合约审计、实验结果、漏洞案例。页面数据均来自本地后端接口，不使用模拟检测结果。
+在合约审计页选择内置样本，或上传单文件并指定 solc 版本，再勾选 **Slither + LLM**。完成后可在「Slither + LLM 复核记录」展开所有原始告警，查看目标告警的确认或排除依据，并通过行号定位源码。最终发现中的 A 编号对应静态告警，L 编号对应模型补充。页面记录模型返回、用量和端到端耗时。
+
+实验结果页的 `extension-test-v1` 展示四种方法，两个 Baseline 快照各展示三种方法。选择「逐样本协同复核」中的测试合约可直接查询历史记录，无需再次调用 API。对应接口为 `GET /api/results/{run_id}/reviews/{sample_id}`。[本机实验页](http://127.0.0.1:8000/#/results?run=extension-test-v1)
+
+前端使用 Vue 3、TypeScript、Naive UI、ECharts 和 Shiki。合约审计、实验结果、AI 辅助修复和漏洞案例四个页面从本地后端读取数据。首次安装与构建见[项目 README](../README.md)。
 
 已在当前工作区完成生产构建，后端可直接同源提供页面：
 
@@ -34,14 +38,14 @@ docker compose -f docker/compose.yml restart backend
 
 - 内置公开样本选择与 `.sol` 上传，保留源码行号；自包含单文件、UTF-8、最多 200000 字节。不截断源码，不解析或执行上传的 HTML。
 - 编译器选项来自容器实际安装目录，内置样本固定版本；上传合约需确认编译器。带 import 的上传输入会被拒绝。
-- Rules、Slither、LLM 独立选择与执行，默认仅选前两项。LLM 使用服务端 `.env`，勾选后说明代码发送及费用。
+- 可选择 Rules、Slither、独立 LLM 和 Slither + LLM，默认选前两项。使用模型的方法从服务端读取配置；界面显示源码发送与计费提示。
 - 排队、运行、成功、失败按方法分别展示；已完成方法即时可见。某方法失败不被当成未发现漏洞，也不阻断其他方法。
 - 漏洞列表按风险、类别、方法筛选；点击位置高亮证据行，支持查看证据和可选修复建议，提供代码复制与换行切换。
 - 方法对比按类别显示检出/未检出/未选择/执行失败；不把不同方法告警自动合并成已确认漏洞。
 
 ### 实验结果
 
-- 读取 `experiments/results/*/evaluation.json`，当前提供 `baseline-test-v1`。
+- 从实验目录读取 `evaluation.json`。实验选择器提供 `baseline-test-v1`（8 份）、`baseline-test-v2`（16 份）和 `extension-test-v1`（16 份）。链接中的 `run` 参数可直接定位指定报告。
 - 展示 Precision、Recall、F1、TP/FP/TN/FN、FPR/FNR、分类 F1、整轮耗时、Token 与 API 估算区间。
 - 支持漏洞类别与共同成功/各方法可用口径切换；零与 null 分开，未知标签不计入阴性。
 - 误报、漏报与未知标签告警分别筛选，证据抽屉展示标签理由、来源和源码位置。
@@ -52,7 +56,11 @@ docker compose -f docker/compose.yml restart backend
 - 展示三类教学案例的机制、攻击步骤、修复策略、原始代码和修复代码。
 - 使用统一 diff 正确呈现增加/删除及行映射，避免并排滚动错位；可单独切换查看完整原始/修复代码。
 - 读取 `repair-validation-v1`，每类真实 4/4 断言通过；明确区分“原始漏洞已复现”和“当前攻击被阻断”。
-- 检查当前源文件与报告哈希是否匹配，支持下载原始验证报告。网页不执行任意 Foundry 脚本，也不提供自动修复功能。
+- 检查当前源文件与人工参考报告哈希是否匹配，支持下载原始验证报告。
+
+### AI 辅助修复
+
+在协同审计的成功发现下点击「根据协同结果生成修复候选」，填写要保留的功能。修复页可查看原始源码、候选、差异、编译诊断和修复后复查。匹配教学原始合约及编译器时，后端运行已绑定的安全和功能回归套件。修复页还提供三个教学实验的历史记录和人工参考链接。[正式实验分析](../experiments/results/ai-repair-v2/analysis.md)
 
 ## API
 
@@ -68,6 +76,10 @@ docker compose -f docker/compose.yml restart backend
 | GET `/api/results` | 已保存实验列表 |
 | GET `/api/results/{run}` | 真实评估、公开配置、研究限制 |
 | GET `/api/results/{run}/download/{name}` | 白名单报告文件下载 |
+| GET `/api/results/{run}/reviews/{sample_id}` | 某份已保存的协同复核记录 |
+| POST `/api/repairs` | 按审计任务或教学案例创建修复任务 |
+| GET `/api/repairs/jobs/{job_id}` | 查看修复任务和逐阶段验证结果 |
+| GET `/api/repairs/history`、`/api/repairs/history/{key}` | 教学修复实验总览及单例详情 |
 | GET `/api/cases` | 案例目录 |
 | GET `/api/cases/{id}` | 机制说明、源码、diff、Foundry 结果与哈希匹配情况 |
 | GET `/api/cases/report/download` | 保存的 Foundry 原始报告 |
@@ -95,7 +107,13 @@ docker compose -f docker/compose.yml restart backend
 
 旧版 solc 的 ARM64 兼容安装沿用 `datasets/README.md`。当交叉运行时目录已存在时，API 进程设置 QEMU loader 前缀；不修改检测器算法、模型 Prompt 或全局 solc 版本。重建容器后若未安装旧编译器/QEMU，相关方法会明确失败，不能显示干净结果。
 
-## 本次实际验收
+## 最终整合验收
+
+2026-12-06，在 Linux 项目容器中运行完整测试套件，151 项通过。数据集结构校验通过，40 份审计输入均使用清单中的 solc 版本编译成功。TypeScript 和 Vite 生产构建通过。
+
+通过 Windows 本机的 Edge 核对了四种审计选项，三轮检测实验分别显示 3、3、4 个方法指标卡和对应图表；三份 AI 候选均可查看代码差异及 Foundry 结果，三个对应的人工参考案例也可查询。另通过 HTTP 比对归档与导出的指标、CSV 和图表，并核对了冻结源码、代码、标签的哈希。这次验收复用了已保存的检测和修复结果，新增模型调用为 0。
+
+## Baseline 阶段验收记录
 
 - 完整回归 130 项通过；之后新增上传 import 词法边界测试，并再次运行 Web 专项 7 项，全部通过。原有 124 项与现有 7 项 Web 测试均已覆盖。
 - TypeScript 类型检查与 Vite 生产构建通过，依赖锁文件已生成。

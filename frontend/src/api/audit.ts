@@ -1,7 +1,7 @@
-export const methods=['rules','slither','llm'] as const
+export const methods=['rules','slither','llm','collaborative'] as const
 export type Method=typeof methods[number]
-export const methodName:Record<Method,string>={rules:'Rules',slither:'Slither',llm:'LLM'}
-export const colors:Record<Method,string>={rules:'#2563eb',slither:'#0f766e',llm:'#7c3aed'}
+export const methodName:Record<Method,string>={rules:'Rules',slither:'Slither',llm:'LLM',collaborative:'Slither + LLM'}
+export const colors:Record<Method,string>={rules:'#2563eb',slither:'#0f766e',llm:'#7c3aed',collaborative:'#a34c18'}
 export const categories:Record<string,string>={reentrancy:'重入漏洞',access_control:'访问控制',unchecked_external_call:'未检查外部调用'}
 export const severity:Record<string,string>={high:'高风险',medium:'中风险',low:'低风险',informational:'信息',optimization:'优化'}
 export interface Finding {rule_id:string;vulnerability_type:string;severity:string;confidence:string;file:string;start_line:number;end_line:number;description:string;contract:string;function:string;recommendation:string;evidence:{snippet:string;start_line:number;end_line:number}[]}

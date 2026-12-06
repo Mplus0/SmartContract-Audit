@@ -1,0 +1,10 @@
+# 源码与冻结实验按字节核验 SHA256，禁止 Windows checkout 改写换行。
+datasets/contracts/** -text
+datasets/*.json text eol=lf
+*.py text eol=lf
+requirements.txt text eol=lf
+experiments/results/baseline-test-*/** -text
+experiments/results/extension-test-*/** -text
+experiments/results/ai-repair-*/** -text
+validation/**/*.sol text eol=lf
+validation/foundry.toml text eol=lf

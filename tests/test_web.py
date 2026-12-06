@@ -117,5 +117,19 @@ class WebTests(unittest.TestCase):
         self.assertIsNone(recovered['methods']['llm']['result'])
         self.assertEqual(recovered['status'],'finished')
 
+    def test_expanded_and_original_experiments_remain_queryable(self):
+        runs = self.client.get('/api/results').json()
+        ids = [r['id'] for r in runs]
+        self.assertLess(ids.index('baseline-test-v2'), ids.index('baseline-test-v1'))
+        for ident, count in [('baseline-test-v1', 8), ('baseline-test-v2', 16)]:
+            report = self.client.get('/api/results/' + ident).json()
+            self.assertEqual(report['evaluation']['sample_count'], count)
+            self.assertTrue(all(r['expected'] == count for r in report['evaluation']['resources']))
+            self.assertEqual(self.client.get('/api/results/' + ident + '/download/detections.json').status_code, 200)
+        expanded = self.client.get('/api/results/baseline-test-v2').json()
+        if any(r['error'] for r in expanded['evaluation']['resources']):
+            self.assertTrue(any('失败' in text for text in expanded['limitations']))
+        self.assertEqual(self.client.get('/api/results/baseline-test-v2/download/available-comparison.svg').status_code, 200)
+
 
 if __name__=='__main__':unittest.main()

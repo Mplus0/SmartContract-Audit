@@ -168,16 +168,19 @@ class LLMDetector(BaseDetector):
             self.client = None
 
     def _analyze(self, contract):
+        return self.request_analysis(build_messages(contract), PROMPT_VERSION, PROMPT_SHA256,
+                                     lambda content: (parse_findings(content, contract), {}))
+
+    def request_analysis(self, messages, prompt_version, prompt_hash, parse):
         settings = self.config
         attempts = []
-        metadata = {"prompt_version": PROMPT_VERSION, "prompt_sha256": PROMPT_SHA256,
+        metadata = {"prompt_version": prompt_version, "prompt_sha256": prompt_hash,
                     "configuration": settings.public(), "attempts": attempts}
         try:
             try:
                 settings.validate()
             except ValueError as exc:
                 raise DetectorError(str(exc), "configuration_error") from exc
-            messages = build_messages(contract)
             if sum(len(m["content"].encode()) for m in messages) > settings.max_input_bytes:
                 raise DetectorError("完整输入超过配置的字节预算，未截断源码、未发起 API 调用", "input_too_large")
             if self.client is None:
@@ -218,7 +221,8 @@ class LLMDetector(BaseDetector):
                     content = message.get("content")
                     if not isinstance(content, str) or not content.strip():
                         raise DetectorError("模型返回空内容，不能当作无漏洞", "empty_output")
-                    findings = parse_findings(content, contract)
+                    findings, details = parse(content)
+                    metadata.update(details)
                     attempt["status"] = "success"
                     metadata["cost"] = summarize_attempts(attempts)
                     return findings, metadata
