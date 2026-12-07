@@ -1,4 +1,4 @@
-# 第四部分 Web 平台：运行与验收
+# Web 平台：运行与验收
 
 ## 访问
 
@@ -8,7 +8,7 @@
 
 前端使用 Vue 3、TypeScript、Naive UI、ECharts 和 Shiki。合约审计、实验结果、AI 辅助修复和漏洞案例四个页面从本地后端读取数据。首次安装与构建见[项目 README](../README.md)。
 
-已在当前工作区完成生产构建，后端可直接同源提供页面：
+完成前端生产构建并已创建后端容器后，可启动现有服务，由后端同源提供页面：
 
 ```bash
 docker compose -f docker/compose.yml start backend
@@ -18,7 +18,7 @@ docker compose -f docker/compose.yml start backend
 
 ## 修改前端后构建
 
-宿主机需要官方 Node.js 24 LTS 与 npm；提交的 `package-lock.json` 固定实际安装版本。
+宿主机使用 Node.js 24 与 npm；提交的 `package-lock.json` 固定实际安装版本。
 
 ```bash
 cd frontend
