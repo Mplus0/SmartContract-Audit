@@ -441,7 +441,7 @@ onUnmounted(() => {
   letter-spacing: 0.06em;
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 10px rgba(14, 6, 6, 0.45);
-  transition: color 0.18s ease, transform 0.18s ease;
+  transition: color 0.18s var(--motion-ease), transform 0.18s var(--motion-ease);
   white-space: nowrap;
 }
 
@@ -464,7 +464,7 @@ onUnmounted(() => {
   font-weight: 600;
   color: #FFFFFF;
   box-shadow: 0 10px 26px rgba(14, 6, 6, 0.38);
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  transition: background-color 0.18s var(--motion-ease), color 0.18s var(--motion-ease), transform 0.18s var(--motion-ease);
   white-space: nowrap;
 }
 
@@ -506,7 +506,7 @@ onUnmounted(() => {
   color: #FFFFFF;
   border: 2px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 8px 20px rgba(14, 6, 6, 0.42);
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.18s var(--motion-ease), border-color 0.18s var(--motion-ease);
 }
 
 .avatar-ring + .avatar-ring {
@@ -563,7 +563,7 @@ onUnmounted(() => {
   gap: 6px;
   font-size: 11.5px;
   color: rgba(255, 255, 255, 0.72);
-  transition: color 0.16s ease, transform 0.16s ease;
+  transition: color 0.16s var(--motion-ease), transform 0.16s var(--motion-ease);
   width: fit-content;
 }
 

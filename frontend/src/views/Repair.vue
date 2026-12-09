@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, onActivated, onDeactivated, watch } from 'vue'
+import { usePersistentSidebar } from '../composables/useMicroInteractions'
 import { useRoute, useRouter } from 'vue-router'
-import { NAlert, NButton, NSpin, NTabs, NTabPane } from 'naive-ui'
+import { NAlert, NButton, NSpin } from 'naive-ui'
 import {
   Wrench,
-  History,
-  CheckCircle2,
-  XCircle,
+  Check,
+  X,
   Clock3,
-  ShieldCheck,
-  Terminal,
-  FlaskConical,
-  GitCompareArrows,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
 } from 'lucide-vue-next'
 import CodeDiffViewer from '../components/CodeDiffViewer.vue'
@@ -34,8 +34,17 @@ interface Stage {
   reason?: string
   elapsed_seconds?: number
   explanation?: string
-  findings?: { vulnerability_type: string; start_line: number; description: string }[]
-  checks?: { name: string; group: string; status: string; reason: string | null }[]
+  findings?: {
+    vulnerability_type: string
+    start_line: number
+    description: string
+  }[]
+  checks?: {
+    name: string
+    group: string
+    status: string
+    reason: string | null
+  }[]
   diagnostics?: { formattedMessage: string }[]
   diagnostic?: string
   stderr?: string
@@ -52,7 +61,11 @@ interface Repair {
   candidate: string | null
   diff: string | null
   usage?: Usage
-  stages: Record<'before' | 'after' | 'generation' | 'compile' | 'foundry', Stage>
+  stages: Record<
+    'before' | 'after' | 'generation' | 'compile' | 'foundry',
+    Stage
+  >
+  origin?: { audit_id?: string; case_id?: string }
   reference?: { run: string; inputs_match: boolean; case: { status: string } }
 }
 
@@ -81,8 +94,66 @@ const busy = ref(false)
 const posting = ref(false)
 const error = ref('')
 const request = ref('')
+const collapsed = usePersistentSidebar('repair')
+const strategyOpen = ref(false)
+const terminalOpen = ref(true)
+const selectedStep = ref<string | null>(null)
+const evidenceTab = ref<'compile' | 'foundry' | 'triage'>('compile')
+const evidenceTabs = [
+  { id: 'compile', label: '01. solc 编译诊断' },
+  { id: 'foundry', label: '02. Foundry 安全与功能回归' },
+  { id: 'triage', label: '03. 修复前后协同检测对比' },
+] as const
+const running = computed(
+  () =>
+    posting.value || ['queued', 'running'].includes(record.value?.status || ''),
+)
+const currentAuditId = computed(
+  () => auditId.value || record.value?.origin?.audit_id || '',
+)
+const activeCase = computed(() => record.value?.case || caseId.value)
+const nextCandidateQuery = computed(() =>
+  currentAuditId.value
+    ? { audit: currentAuditId.value }
+    : record.value?.case
+      ? { case: record.value.case }
+      : null,
+)
 
-const caseId = computed(() => String(route.query.case || rows.value[0]?.category || 'reentrancy'))
+function selectEvidence(tab: 'compile' | 'foundry' | 'triage') {
+  evidenceTab.value = tab
+  selectedStep.value = { compile: '02', foundry: '03', triage: '04' }[tab]
+  terminalOpen.value = true
+}
+
+function openEvidence(index: string) {
+  const tab = { '02': 'compile', '03': 'foundry', '04': 'triage' } as const
+  if (index in tab) {
+    selectedStep.value = index
+    evidenceTab.value = tab[index as keyof typeof tab]
+    terminalOpen.value = true
+  }
+}
+function evidenceKey(event: KeyboardEvent) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  event.preventDefault()
+  const i = evidenceTabs.findIndex((t) => t.id === evidenceTab.value)
+  const next =
+    event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? evidenceTabs.length - 1
+        : (i + (event.key === 'ArrowRight' ? 1 : -1) + evidenceTabs.length) %
+          evidenceTabs.length
+  selectEvidence(evidenceTabs[next]!.id)
+  ;(event.currentTarget as HTMLElement)
+    .querySelectorAll<HTMLButtonElement>('[role="tab"]')
+    [next]?.focus()
+}
+
+const caseId = computed(() =>
+  String(route.query.case || rows.value[0]?.category || 'reentrancy'),
+)
 const auditId = computed(() => String(route.query.audit || ''))
 const jobId = computed(() => String(route.query.job || ''))
 
@@ -137,7 +208,9 @@ async function refresh() {
         timer = setTimeout(refresh, 2000)
       }
     } else {
-      const data = await api<Job>('/api/audits/' + encodeURIComponent(auditId.value))
+      const data = await api<Job>(
+        '/api/audits/' + encodeURIComponent(auditId.value),
+      )
       if (n === ticket) audit.value = data
     }
   } catch (e) {
@@ -154,6 +227,7 @@ function enter() {
   audit.value = null
   requirements.value = ''
   request.value = ''
+  strategyOpen.value = false
   refresh()
 }
 
@@ -207,7 +281,37 @@ const liveFindingCount = computed(
 )
 
 const pipelineSteps = computed(() => {
-  if (!record.value) return []
+  if (!record.value)
+    return [
+      {
+        index: '01',
+        title: '候选生成',
+        status: posting.value ? 'running' : 'not_run',
+        text: posting.value ? '执行中' : '未执行',
+        meta: 'LLM',
+      },
+      {
+        index: '02',
+        title: 'solc 编译',
+        status: 'not_run',
+        text: '未执行',
+        meta: '等待候选',
+      },
+      {
+        index: '03',
+        title: 'Foundry 回归',
+        status: 'not_run',
+        text: '未执行',
+        meta: '等待编译',
+      },
+      {
+        index: '04',
+        title: '修复后协同复检',
+        status: 'not_run',
+        text: '未执行',
+        meta: '等待验证',
+      },
+    ]
   const st = record.value.stages
   const beforeCount = st.before?.findings?.length
   const afterCount = st.after?.findings?.length
@@ -222,22 +326,27 @@ const pipelineSteps = computed(() => {
       title: '候选生成',
       status: st.generation.status,
       text: label(st.generation.status),
-      meta: st.generation.elapsed_seconds ? `${st.generation.elapsed_seconds.toFixed(2)}s` : 'LLM',
+      meta: st.generation.elapsed_seconds
+        ? `${st.generation.elapsed_seconds.toFixed(2)}s`
+        : 'LLM',
     },
     {
       index: '02',
       title: 'solc 编译',
       status: st.compile.status,
       text: label(st.compile.status),
-      meta: `solc ${record.value.compiler_version}`,
+      meta:
+        st.compile.elapsed_seconds != null
+          ? `${st.compile.elapsed_seconds.toFixed(2)}s`
+          : `solc ${record.value.compiler_version}`,
     },
     {
       index: '03',
-      title: 'Foundry 回归测试',
+      title: 'Foundry 回归',
       status: st.foundry.status,
       text: label(st.foundry.status),
       meta: st.foundry.checks?.length
-        ? `${st.foundry.checks.filter((c) => c.status === 'Success').length}/${st.foundry.checks.length} PASSED`
+        ? `${st.foundry.checks.filter((c) => c.status === 'Success').length}/${st.foundry.checks.length}`
         : st.foundry.reason || 'SUITE',
     },
     {
@@ -245,250 +354,457 @@ const pipelineSteps = computed(() => {
       title: '修复后协同复检',
       status: st.after.status,
       text: deltaText,
-      meta: st.after.elapsed_seconds ? `${st.after.elapsed_seconds.toFixed(2)}s` : 'SLITHER + LLM',
+      meta: st.after.elapsed_seconds
+        ? `${st.after.elapsed_seconds.toFixed(2)}s`
+        : 'SLITHER + LLM',
     },
   ]
 })
 
 const securityChecks = computed(
-  () => record.value?.stages.foundry.checks?.filter((c) => c.group === 'security') || [],
+  () =>
+    record.value?.stages.foundry.checks?.filter(
+      (c) => c.group === 'security',
+    ) || [],
 )
 const functionalChecks = computed(
-  () => record.value?.stages.foundry.checks?.filter((c) => c.group !== 'security') || [],
+  () =>
+    record.value?.stages.foundry.checks?.filter(
+      (c) => c.group !== 'security',
+    ) || [],
 )
 </script>
 
 <template>
-  <div class="ws-page repair-page">
-    <div class="ws-header">
-      <div>
-        <div class="ws-eyebrow"><span class="ws-eyebrow-dot" /> AI REPAIR &amp; VERIFICATION STUDIO</div>
-        <h1 class="ws-title">AI 辅助修复工坊<span class="ws-title-accent">.</span></h1>
-        <p class="ws-subtitle">基于协同审计证据生成完整修复候选，串行验证 solc 编译、Foundry 回归与复检消警效果。</p>
+  <div class="repair-workbench" :class="{ collapsed }">
+    <aside class="repair-sidebar" aria-label="修复案例与候选配置">
+      <div class="sidebar-head">
+        <span v-if="!collapsed"
+          >修复控制台 <small class="mono-num">/ REPAIR</small></span
+        >
+        <button
+          type="button"
+          class="icon-button"
+          :aria-label="collapsed ? '展开修复控制台' : '收起修复控制台'"
+          :title="collapsed ? '展开修复控制台' : '收起修复控制台'"
+          :aria-expanded="!collapsed"
+          @click="collapsed = !collapsed"
+        >
+          <PanelLeftOpen v-if="collapsed" :size="16" /><PanelLeftClose
+            v-else
+            :size="16"
+          />
+        </button>
       </div>
-      <div class="ws-header-actions">
-        <RouterLink class="sb-btn sm" to="/audit">返回合约审计</RouterLink>
-        <RouterLink class="sb-btn sm" to="/manual-repair">标准修复案例库</RouterLink>
+      <div v-if="collapsed" class="sidebar-rail" aria-hidden="true">
+        <Wrench :size="17" />
       </div>
-    </div>
+      <div v-show="!collapsed" class="sidebar-scroll">
+        <section class="case-section" aria-label="内置教学修复案例">
+          <div class="section-label">
+            教学修复案例 <span class="mono-num">ai-repair-v2</span>
+          </div>
+          <nav class="case-list" aria-label="选择教学修复案例">
+            <RouterLink
+              v-for="r in rows"
+              :key="r.category"
+              :to="{ path: '/repair', query: { case: r.category } }"
+              class="case-row"
+              :class="{
+                selected: !currentAuditId && activeCase === r.category,
+              }"
+              :aria-current="
+                !currentAuditId && activeCase === r.category
+                  ? 'page'
+                  : undefined
+              "
+              :title="`编译：${label(r.compile)} · 安全 ${r.security_pass}/${r.security_expected} · 功能 ${r.functional_pass}/${r.functional_expected}`"
+            >
+              <span class="case-copy"
+                ><strong class="mono-num">{{ r.contract }}</strong
+                ><span class="case-category">{{
+                  categories[r.category]
+                }}</span></span
+              >
+              <span class="case-metrics mono-num"
+                ><span
+                  >{{ r.before_count ?? '—' }}→{{ r.after_count ?? '—' }}</span
+                ><small>{{
+                  r.generation_seconds != null
+                    ? `${r.generation_seconds.toFixed(2)}s`
+                    : '—'
+                }}</small></span
+              >
+            </RouterLink>
+            <RouterLink
+              v-if="currentAuditId"
+              :to="{ path: '/repair', query: { audit: currentAuditId } }"
+              class="case-row selected"
+              aria-current="page"
+            >
+              <span class="case-copy"
+                ><strong class="mono-num">{{
+                  audit?.input.file_name || record?.file_name || '审计合约'
+                }}</strong
+                ><span class="case-category">从审计工作台带入</span></span
+              >
+              <span class="case-metrics mono-num"
+                >{{
+                  audit
+                    ? liveFindingCount
+                    : (record?.stages.before.findings?.length ?? '—')
+                }}
+                条</span
+              >
+            </RouterLink>
+          </nav>
+        </section>
 
-    <NAlert v-if="error" type="error" class="sb-alert" :bordered="false">
-      <div class="repair-err-row">
-        <span>{{ error }}</span>
-        <NButton size="small" @click="refresh">重新读取</NButton>
-      </div>
-    </NAlert>
-
-    <!-- 教学修复实验速览 -->
-    <section class="sb-panel repair-block">
-      <div class="sb-panel-head">
-        <div class="sb-panel-title">
-          <History :size="16" />
-          <span>内置教学修复实验（ai-repair-v2）</span>
-        </div>
-        <span class="sb-micro">CLICK CONTRACT TO INSPECT</span>
-      </div>
-      <div class="sb-table-wrap">
-        <table class="sb-table">
-          <thead>
-            <tr>
-              <th>教学合约</th>
-              <th>目标类别</th>
-              <th>协同发现 · 前 → 后</th>
-              <th>编译</th>
-              <th>安全测试</th>
-              <th>功能回归</th>
-              <th>生成耗时</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in rows" :key="r.category">
-              <td>
-                <RouterLink class="sb-link mono-num" :to="{ path: '/repair', query: { case: r.category } }">
-                  {{ r.contract }}
-                </RouterLink>
-              </td>
-              <td>{{ categories[r.category] }}</td>
-              <td class="mono-num">{{ r.before_count ?? '—' }} → {{ r.after_count ?? '—' }}</td>
-              <td>{{ label(r.compile) }}</td>
-              <td class="mono-num">{{ r.security_pass }} / {{ r.security_expected }}</td>
-              <td class="mono-num">{{ r.functional_pass }} / {{ r.functional_expected }}</td>
-              <td class="mono-num">{{ r.generation_seconds?.toFixed(2) ?? '—' }} s</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 发起修复任务表单 -->
-    <section v-if="!jobId" class="sb-panel repair-block">
-      <div class="sb-panel-head">
-        <div class="sb-panel-title">
-          <Wrench :size="16" />
-          <span>{{ auditId ? '从协同审计生成修复候选' : '针对当前教学案例生成新候选' }}</span>
-        </div>
-        <span class="sb-tag mono-num">
-          {{ auditId ? `${audit?.input.file_name || '加载中…'} · ${liveFindingCount} 条发现` : record?.file_name || caseId }}
-        </span>
-      </div>
-      <div class="sb-panel-body repair-form">
-        <p v-if="!auditId && record?.requirements" class="req-context">
-          <strong>当前预设约束：</strong>{{ record.requirements }}
-        </p>
-        <label class="req-label" for="repair-requirements">
-          {{ auditId ? '必须保留的合约原有功能说明（必填）' : '补充功能要求（可选）' }}
-        </label>
-        <textarea
-          id="repair-requirements"
-          v-model="requirements"
-          class="req-textarea"
-          maxlength="6000"
-          rows="2"
-          placeholder="例如：保持原有 deposit/withdraw 接口签名及正常存款提款逻辑，确保转账失败时完整回滚。"
-          @input="request = ''"
-        />
-        <div class="req-actions">
-          <span class="req-hint">源码与协同发现将发送至 DeepSeek API 生成候选并运行本地复检。</span>
-          <NButton
-            type="primary"
-            :loading="posting"
-            :disabled="busy || (!auditId && !record) || (!!auditId && (!liveFindingCount || !requirements.trim()))"
-            @click="generate"
+        <section class="candidate-config" aria-label="生成新候选">
+          <div class="section-label">
+            {{ jobId ? '当前候选任务' : '生成新候选'
+            }}<span v-if="jobId" class="mono-num">LIVE TASK</span>
+          </div>
+          <details v-if="record?.requirements" class="preset-requirements">
+            <summary>当前预设约束</summary>
+            <p>{{ record.requirements }}</p>
+          </details>
+          <template v-if="!jobId">
+            <label for="repair-requirements" class="requirements-label">{{
+              auditId ? '必须保留的原有功能（必填）' : '补充功能要求（可选）'
+            }}</label>
+            <textarea
+              id="repair-requirements"
+              v-model="requirements"
+              maxlength="6000"
+              rows="4"
+              :disabled="posting"
+              placeholder="例如：保持 deposit / withdraw 接口与正常存取款逻辑，转账失败时完整回滚。"
+              @input="request = ''"
+            />
+            <NButton
+              type="primary"
+              block
+              :loading="posting"
+              :disabled="
+                busy ||
+                (!auditId && !record) ||
+                (!!auditId && (!liveFindingCount || !requirements.trim()))
+              "
+              @click="generate"
+              ><template #icon><Wrench :size="14" /></template
+              >生成修复候选</NButton
+            >
+            <p class="config-hint">
+              源码、协同发现与功能要求将发送至 DeepSeek API。
+            </p>
+          </template>
+          <template v-else>
+            <div class="task-status mono-num">
+              <span
+                class="evidence-badge"
+                :class="badgeKind(record?.status || 'queued')"
+                >{{ label(record?.status || 'queued') }}</span><span
+                :title="jobId"
+                >{{ jobId.slice(0, 8) }}</span
+              >
+            </div>
+            <RouterLink
+              v-if="!running && nextCandidateQuery"
+              :to="{ path: '/repair', query: nextCandidateQuery }"
+              class="next-candidate-link"
+              >配置下一次候选生成 ↗</RouterLink
+            >
+          </template>
+          <NAlert
+            v-if="error"
+            type="error"
+            :bordered="false"
+            class="sidebar-alert"
+            ><p>{{ error }}</p>
+            <button class="text-button" type="button" @click="refresh">
+              重新读取
+            </button></NAlert
           >
-            <template #icon><Wrench :size="15" /></template>
-            生成修复候选
-          </NButton>
-        </div>
+          <NSpin v-if="busy && !record && !audit" :size="16" />
+        </section>
+
+        <section class="usage-telemetry mono-num" aria-label="API 消耗遥测">
+          <div class="telemetry-title"><span />API TELEMETRY</div>
+          <dl>
+            <div>
+              <dt>API 次数</dt>
+              <dd>{{ record?.usage?.api_calls ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>输入 Token</dt>
+              <dd>{{ record?.usage?.input_tokens ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>输出 Token</dt>
+              <dd>{{ record?.usage?.output_tokens ?? '—' }}</dd>
+            </div>
+          </dl>
+          <p class="cost-label">估算费用 · USD</p>
+          <p class="cost-value">
+            {{
+              record?.usage
+                ? `$${record.usage.lower_usd.toFixed(6)}–$${record.usage.upper_usd.toFixed(6)}`
+                : '—'
+            }}
+          </p>
+          <p v-if="record?.usage?.unknown_cost_calls" class="unknown-cost">
+            另有 {{ record.usage.unknown_cost_calls }} 次费用未知
+          </p>
+        </section>
       </div>
-    </section>
+    </aside>
 
-    <div v-if="busy && !record && !audit" class="sb-loading">
-      <NSpin />
-      <span>正在读取修复记录与验证证据…</span>
-    </div>
-
-    <template v-if="record">
-      <!-- 横向 4 步验证流水线 -->
-      <section class="sb-panel repair-block" aria-label="4 步验证流水线">
-        <div class="sb-panel-head">
-          <div class="sb-panel-title">
-            <ShieldCheck :size="16" />
-            <span class="mono-num">{{ record.file_name }}</span>
-          </div>
-          <div class="pipeline-meta-tags">
-            <span class="sb-tag mono-num">{{ jobId ? 'LIVE TASK' : 'ARCHIVE' }}</span>
-            <span class="sb-tag mono-num">{{ label(record.status) }}</span>
-          </div>
-        </div>
-
-        <div class="pipeline-grid">
-          <div
+    <main class="repair-stage" aria-label="AI 修复与验证工作区">
+      <div class="pipeline-bar" aria-label="4 步验证流水线">
+        <div class="pipeline-track" :class="{ 'is-generating': running }">
+          <button
             v-for="step in pipelineSteps"
             :key="step.index"
-            class="pipe-step"
-            :class="badgeKind(step.status)"
+            type="button"
+            class="pipeline-node"
+            :class="[
+              badgeKind(step.status),
+              { selected: selectedStep === step.index },
+            ]"
+            :aria-pressed="selectedStep === step.index"
+            :title="`${step.title} · ${step.text} · ${step.meta}`"
+            :disabled="step.index === '01'"
+            @click="openEvidence(step.index)"
           >
-            <div class="pipe-top">
-              <span class="pipe-num mono-num">{{ step.index }}</span>
-              <span class="pipe-badge" :class="badgeKind(step.status)">
-                <CheckCircle2 v-if="badgeKind(step.status) === 'pass'" :size="12" />
-                <XCircle v-else-if="badgeKind(step.status) === 'fail'" :size="12" />
-                <NSpin v-else-if="badgeKind(step.status) === 'running'" :size="10" />
-                <Clock3 v-else :size="12" />
-                <span>{{ step.text }}</span>
-              </span>
-            </div>
-            <strong class="pipe-title">{{ step.title }}</strong>
-            <small class="pipe-sub mono-num">{{ step.meta }}</small>
+            <span class="step-index mono-num">{{ step.index }}</span>
+            <span class="step-copy"
+              ><span class="step-title">{{ step.title }}</span
+              ><span class="step-meta mono-num"
+                ><Check v-if="badgeKind(step.status) === 'pass'" :size="11" /><X
+                  v-else-if="badgeKind(step.status) === 'fail'"
+                  :size="11"
+                /><span
+                  v-else-if="badgeKind(step.status) === 'running'"
+                  class="running-dot"
+                /><Clock3 v-else :size="10" />{{
+                  step.index === '04' &&
+                  record?.stages.before.status === 'success' &&
+                  record?.stages.after.status === 'success'
+                    ? `${record.stages.before.findings?.length ?? 0}→${record.stages.after.findings?.length ?? 0}`
+                    : step.meta
+                }}</span
+              ></span
+            >
+          </button>
+        </div>
+        <RouterLink
+          class="reference-link"
+          :to="{
+            path: '/manual-repair',
+            query: record?.case ? { case: record.case } : {},
+          }"
+          >对照人工标准修复 <ExternalLink :size="11"
+        /></RouterLink>
+      </div>
+
+      <div class="strategy-strip" :class="{ expanded: strategyOpen }">
+        <button
+          type="button"
+          class="strategy-toggle"
+          :aria-expanded="strategyOpen"
+          aria-controls="repair-strategy-description"
+          @click="strategyOpen = !strategyOpen"
+        >
+          <span class="strategy-label">AI 修复策略摘要</span
+          ><span class="strategy-preview">{{
+            record?.stages.generation.explanation ||
+            (running
+              ? '候选生成中，等待修复策略返回…'
+              : '生成候选后在此查看策略与兼容性说明')
+          }}</span
+          ><ChevronUp v-if="strategyOpen" :size="13" /><ChevronDown
+            v-else
+            :size="13"
+          />
+        </button>
+        <div
+          id="repair-strategy-description"
+          class="strategy-description"
+          :aria-hidden="!strategyOpen"
+        >
+          <div>
+            <p>
+              {{ record?.stages.generation.explanation || '暂无修复策略。' }}
+            </p>
           </div>
         </div>
+      </div>
+      <div
+        v-if="record?.error || record?.stages.generation.error"
+        class="stage-alerts"
+      >
+        <NAlert v-if="record.error" type="warning" :bordered="false">{{
+          record.error
+        }}</NAlert><NAlert
+          v-if="record.stages.generation.error"
+          type="error"
+          :bordered="false"
+          >{{ record.stages.generation.error }}</NAlert
+        >
+      </div>
 
-        <div v-if="record.error || record.stages.generation.error" class="pipeline-alerts">
-          <NAlert v-if="record.error" type="warning" :bordered="false">{{ record.error }}</NAlert>
-          <NAlert v-if="record.stages.generation.error" type="error" :bordered="false">{{
-            record.stages.generation.error
-          }}</NAlert>
-        </div>
-
-        <div v-if="record.stages.generation.explanation || record.usage" class="pipeline-summary">
-          <p v-if="record.stages.generation.explanation" class="ai-explain">
-            <strong>AI 修复策略摘要：</strong>{{ record.stages.generation.explanation }}
-          </p>
-          <div v-if="record.usage" class="usage-strip mono-num">
-            <span>API {{ record.usage.api_calls }} 次</span>
-            <span>{{ record.usage.input_tokens }} 输入 / {{ record.usage.output_tokens }} 输出 Token</span>
-            <span>估算费用 ${{ record.usage.lower_usd.toFixed(6) }}–${{ record.usage.upper_usd.toFixed(6) }}</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 代码 Diff 对比（支持 Split / Unified 切换） -->
-      <div class="repair-block">
+      <div class="diff-stage">
         <CodeDiffViewer
-          :original="record.original"
-          :modified="record.candidate"
-          :diff="record.diff"
-          :original-name="record.file_name"
-          :modified-name="`candidate_${record.file_name}`"
+          :key="record?.file_name || audit?.input.file_name || 'pending'"
+          :original="record?.original || audit?.input.source || ''"
+          :modified="record?.candidate || null"
+          :diff="record?.diff || null"
+          :original-name="
+            record?.file_name || audit?.input.file_name || '等待合约.sol'
+          "
+          :modified-name="`candidate_${record?.file_name || audit?.input.file_name || 'input.sol'}`"
+          ide
         />
       </div>
 
-      <!-- 下方 Tab 证据面板 -->
-      <section class="sb-panel">
-        <div class="sb-panel-head">
-          <div class="sb-panel-title">
-            <GitCompareArrows :size="16" />
-            <span>分阶段验证证据详情</span>
-          </div>
-          <RouterLink
-            v-if="record.case"
-            class="sb-link"
-            :to="{ path: '/manual-repair', query: { case: record.case } }"
+      <section
+        class="evidence-terminal"
+        :class="{ folded: !terminalOpen }"
+        aria-label="分阶段验证证据终端"
+      >
+        <div class="terminal-head">
+          <div
+            class="evidence-tabs"
+            role="tablist"
+            aria-label="验证证据"
+            @keydown="evidenceKey"
           >
-            <span>对照人工标准修复</span>
-            <ExternalLink :size="13" />
-          </RouterLink>
+            <button
+              v-for="tab in evidenceTabs"
+              :id="`evidence-${tab.id}-tab`"
+              :key="tab.id"
+              role="tab"
+              type="button"
+              :aria-selected="evidenceTab === tab.id"
+              :aria-controls="`evidence-${tab.id}-panel`"
+              :tabindex="evidenceTab === tab.id ? 0 : -1"
+              :class="{ active: evidenceTab === tab.id }"
+              @click="selectEvidence(tab.id)"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            :aria-expanded="terminalOpen"
+            aria-controls="repair-terminal-body"
+            :aria-label="terminalOpen ? '折叠证据终端' : '展开证据终端'"
+            :title="terminalOpen ? '折叠证据终端' : '展开证据终端'"
+            @click="terminalOpen = !terminalOpen"
+          >
+            <ChevronDown v-if="terminalOpen" :size="15" /><ChevronUp
+              v-else
+              :size="15"
+            />
+          </button>
         </div>
-
-        <div class="sb-panel-body">
-          <NTabs type="line" animated>
-            <!-- Tab 1: 编译诊断 -->
-            <NTabPane name="compile" tab="01. solc 编译诊断">
+        <div
+          v-show="terminalOpen"
+          id="repair-terminal-body"
+          class="terminal-body"
+        >
+          <template v-if="record"
+            ><div
+              v-show="evidenceTab === 'compile'"
+              id="evidence-compile-panel"
+              role="tabpanel"
+              aria-labelledby="evidence-compile-tab"
+            >
               <div class="tab-stack">
                 <div class="tab-status-row">
-                  <span class="sb-tag mono-num">编译器: solc {{ record.compiler_version }}</span>
-                  <span class="sb-tag">状态: {{ label(record.stages.compile.status) }}</span>
-                  <span v-if="record.stages.compile.reason" class="tab-reason">{{
-                    record.stages.compile.reason
-                  }}</span>
+                  <span class="sb-tag mono-num"
+                    >编译器: solc {{ record.compiler_version }}</span
+                  >
+                  <span
+                    class="evidence-badge"
+                    :class="badgeKind(record.stages.compile.status)"
+                    >状态: {{ label(record.stages.compile.status) }}</span
+                  >
+                  <span
+                    v-if="record.stages.compile.reason"
+                    class="tab-reason"
+                    >{{ record.stages.compile.reason }}</span
+                  >
                 </div>
-                <template v-if="record.stages.compile.diagnostics?.some((d) => d.formattedMessage)">
+                <p v-if="record.stages.compile.error" class="stage-err">
+                  {{ record.stages.compile.error }}
+                </p>
+                <pre
+                  v-if="
+                    record.stages.compile.diagnostic ||
+                    record.stages.compile.stderr
+                  "
+                  class="evidence-pre mono-num"
+                  >{{
+                    record.stages.compile.diagnostic ||
+                    record.stages.compile.stderr
+                  }}</pre>
+                <template
+                  v-if="
+                    record.stages.compile.diagnostics?.some(
+                      (d) => d.formattedMessage,
+                    )
+                  "
+                >
                   <pre
-                    v-for="(d, i) in record.stages.compile.diagnostics.filter((x) => x.formattedMessage)"
+                    v-for="(d, i) in record.stages.compile.diagnostics.filter(
+                      (x) => x.formattedMessage,
+                    )"
                     :key="i"
                     class="evidence-pre mono-num"
-                    >{{ d.formattedMessage }}</pre
-                  >
+                    >{{ d.formattedMessage }}</pre>
                 </template>
                 <p v-else class="tab-empty">无额外编译告警或错误输出。</p>
               </div>
-            </NTabPane>
-
-            <!-- Tab 2: Foundry 断言明细 -->
-            <NTabPane name="foundry" tab="02. Foundry 安全与功能回归">
+            </div>
+            <div
+              v-show="evidenceTab === 'foundry'"
+              id="evidence-foundry-panel"
+              role="tabpanel"
+              aria-labelledby="evidence-foundry-tab"
+            >
               <div class="tab-stack">
                 <div class="tab-status-row">
-                  <span class="sb-tag">状态: {{ label(record.stages.foundry.status) }}</span>
-                  <span v-if="record.stages.foundry.reason" class="tab-reason">{{
-                    record.stages.foundry.reason
-                  }}</span>
+                  <span
+                    class="evidence-badge"
+                    :class="badgeKind(record.stages.foundry.status)"
+                    >状态: {{ label(record.stages.foundry.status) }}</span
+                  >
+                  <span
+                    v-if="record.stages.foundry.reason"
+                    class="tab-reason"
+                    >{{ record.stages.foundry.reason }}</span
+                  >
                   <span v-if="record.reference" class="sb-tag mono-num">
-                    人工参考 {{ record.reference.run }} · {{ label(record.reference.case.status) }} ·
-                    {{ record.reference.inputs_match ? '哈希核对一致' : '哈希存在差异' }}
+                    人工参考 {{ record.reference.run }} ·
+                    {{ label(record.reference.case.status) }} ·
+                    {{
+                      record.reference.inputs_match
+                        ? '哈希核对一致'
+                        : '哈希存在差异'
+                    }}
                   </span>
                 </div>
 
-                <div v-if="record.stages.foundry.checks?.length" class="foundry-split">
+                <p v-if="record.stages.foundry.error" class="stage-err">
+                  {{ record.stages.foundry.error }}
+                </p>
+                <div
+                  v-if="record.stages.foundry.checks?.length"
+                  class="foundry-split"
+                >
                   <div>
                     <h4 class="group-title">安全回归断言（Security）</h4>
                     <div class="check-list">
@@ -500,7 +816,11 @@ const functionalChecks = computed(
                       >
                         <div class="check-top">
                           <code class="mono-num">{{ c.name }}</code>
-                          <span class="sb-tag mono-num">{{ label(c.status) }}</span>
+                          <span
+                            class="evidence-badge mono-num"
+                            :class="badgeKind(c.status)"
+                            >{{ label(c.status) }}</span
+                          >
                         </div>
                         <p v-if="c.reason">{{ c.reason }}</p>
                       </div>
@@ -517,7 +837,11 @@ const functionalChecks = computed(
                       >
                         <div class="check-top">
                           <code class="mono-num">{{ c.name }}</code>
-                          <span class="sb-tag mono-num">{{ label(c.status) }}</span>
+                          <span
+                            class="evidence-badge mono-num"
+                            :class="badgeKind(c.status)"
+                            >{{ label(c.status) }}</span
+                          >
                         </div>
                         <p v-if="c.reason">{{ c.reason }}</p>
                       </div>
@@ -526,18 +850,33 @@ const functionalChecks = computed(
                 </div>
 
                 <pre
-                  v-if="record.stages.foundry.diagnostic || record.stages.foundry.stderr"
+                  v-if="
+                    record.stages.foundry.diagnostic ||
+                    record.stages.foundry.stderr
+                  "
                   class="evidence-pre mono-num"
-                  >{{ record.stages.foundry.diagnostic || record.stages.foundry.stderr }}</pre
+                  >{{
+                    record.stages.foundry.diagnostic ||
+                    record.stages.foundry.stderr
+                  }}</pre>
+                <p
+                  v-else-if="!record.stages.foundry.checks?.length"
+                  class="tab-empty"
                 >
-                <p v-else-if="!record.stages.foundry.checks?.length" class="tab-empty">
-                  当前合约未匹配内置 Foundry 回归测试套件（仅内置三类教学案例提供自动回归）。
+                  {{
+                    record.stages.foundry.status === 'not_applicable'
+                      ? '当前合约未匹配内置 Foundry 回归测试套件（仅内置三类教学案例提供自动回归）。'
+                      : `${label(record.stages.foundry.status)} · 暂无回归断言结果。`
+                  }}
                 </p>
               </div>
-            </NTabPane>
-
-            <!-- Tab 3: 修复前后协同检测对比 -->
-            <NTabPane name="triage" tab="03. 修复前后协同检测对比">
+            </div>
+            <div
+              v-show="evidenceTab === 'triage'"
+              id="evidence-triage-panel"
+              role="tabpanel"
+              aria-labelledby="evidence-triage-tab"
+            >
               <div class="before-after-grid">
                 <div
                   v-for="stageKey in ['before', 'after'] as const"
@@ -545,345 +884,814 @@ const functionalChecks = computed(
                   class="stage-col"
                 >
                   <div class="stage-col-head">
-                    <strong>{{ stageKey === 'before' ? '修复前 · 协同检测' : '修复后 · 协同复检' }}</strong>
-                    <span class="sb-tag mono-num">
+                    <strong>{{
+                      stageKey === 'before'
+                        ? '修复前 · 协同检测'
+                        : '修复后 · 协同复检'
+                    }}</strong>
+                    <span
+                      class="evidence-badge mono-num"
+                      :class="badgeKind(record.stages[stageKey].status)"
+                    >
                       {{ label(record.stages[stageKey].status) }}
-                      <template v-if="record.stages[stageKey].status === 'success'">
-                        · {{ record.stages[stageKey].findings?.length || 0 }} 条发现
+                      <template
+                        v-if="record.stages[stageKey].status === 'success'"
+                      >
+                        ·
+                        {{ record.stages[stageKey].findings?.length || 0 }}
+                        条发现
                       </template>
                     </span>
                   </div>
                   <p v-if="record.stages[stageKey].error" class="stage-err">
                     {{ record.stages[stageKey].error }}
                   </p>
-                  <ul v-if="record.stages[stageKey].findings?.length" class="finding-ul">
-                    <li v-for="(f, i) in record.stages[stageKey].findings" :key="i">
+                  <ul
+                    v-if="record.stages[stageKey].findings?.length"
+                    class="finding-ul"
+                  >
+                    <li
+                      v-for="(f, i) in record.stages[stageKey].findings"
+                      :key="i"
+                    >
                       <strong class="mono-num">
-                        {{ categories[f.vulnerability_type] || f.vulnerability_type }} · L{{ f.start_line }}
+                        {{
+                          categories[f.vulnerability_type] ||
+                          f.vulnerability_type
+                        }}
+                        · L{{ f.start_line }}
                       </strong>
                       <p>{{ f.description }}</p>
                     </li>
                   </ul>
-                  <p v-else-if="record.stages[stageKey].status === 'success'" class="tab-empty">
+                  <p
+                    v-else-if="record.stages[stageKey].status === 'success'"
+                    class="tab-empty"
+                  >
                     未检出三类目标漏洞。
                   </p>
                 </div>
               </div>
-            </NTabPane>
-          </NTabs>
+            </div></template
+          >
+          <div v-else class="terminal-waiting mono-num">
+            <span>WAITING FOR EVIDENCE</span>
+            <p>
+              {{
+                audit
+                  ? '从左侧生成候选后，查看编译、回归与协同复检证据。'
+                  : busy
+                    ? '正在读取修复记录与验证证据…'
+                    : '尚无验证证据。'
+              }}
+            </p>
+          </div>
         </div>
       </section>
-    </template>
+    </main>
   </div>
 </template>
 
 <style scoped>
-.repair-err-row {
+.repair-workbench {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  height: calc(100dvh - 52px);
+  min-height: 0;
+  overflow: hidden;
+}
+.repair-workbench.collapsed {
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+.repair-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-panel-solid);
+  border-right: 1px solid var(--border-subtle);
+}
+.sidebar-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+.sidebar-head small {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-size: 9px;
+}
+.collapsed .sidebar-head {
+  padding: 0;
+  justify-content: center;
+}
+.icon-button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+.icon-button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.sidebar-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.case-section {
+  padding: 20px 12px 18px;
+}
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.section-label > span {
+  font-size: 8px;
+  color: var(--text-muted);
+}
+.case-section .section-label {
+  padding: 0 4px;
+}
+.case-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.case-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 10px;
+  gap: 8px;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+}
+.case-row:hover {
+  background: var(--bg-elevated);
+}
+.case-row.selected {
+  border-left-color: var(--brand);
+  background: var(--repair-selected);
+}
+.case-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.case-copy strong {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.case-category {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.case-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+.case-metrics small {
+  color: var(--text-muted);
+  font-size: 9px;
+}
+.candidate-config {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.candidate-config .section-label {
+  margin-bottom: 0;
+}
+.preset-requirements {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+.preset-requirements summary {
+  cursor: pointer;
+}
+.preset-requirements p {
+  color: var(--text-secondary);
+  padding-top: 8px;
+}
+.requirements-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+#repair-requirements {
+  width: 100%;
+  min-height: 100px;
+  max-height: 200px;
+  padding: 10px;
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 1.8;
+  resize: vertical;
+}
+#repair-requirements::placeholder {
+  color: var(--text-muted);
+}
+.config-hint {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+.sidebar-alert {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.text-button {
+  border: 0;
+  background: transparent;
+  padding: 8px 0 0;
+  font-size: 11px;
+  text-decoration: underline;
+}
+.task-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.next-candidate-link {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.usage-telemetry {
+  margin-top: auto;
+  padding: 24px 16px 20px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 10px;
+}
+.telemetry-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+}
+.telemetry-title > span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.usage-telemetry dl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+.usage-telemetry dl > div {
+  display: flex;
+  justify-content: space-between;
   gap: 12px;
 }
-
-.repair-block {
-  margin-bottom: 16px;
+.usage-telemetry dd {
+  margin: 0;
+  color: var(--text-secondary);
 }
-
-.repair-form {
+.cost-label {
+  margin-top: 20px;
+  font-size: 9px;
+}
+.cost-value {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+.unknown-cost {
+  margin-top: 8px;
+  color: var(--sem-amber);
+}
+.repair-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-code);
+}
+.pipeline-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  flex-shrink: 0;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-panel-solid);
+}
+.pipeline-track {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.pipeline-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 5px 12px 5px 0;
+  color: var(--text-secondary);
+  border-radius: 6px;
+}
+.pipeline-node + .pipeline-node::before {
+  content: '→';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.pipeline-node + .pipeline-node {
+  margin-left: 16px;
+}
+.pipeline-node:disabled {
+  cursor: default;
+}
+.pipeline-node:hover:not(:disabled) {
+  background: var(--bg-elevated);
+}
+.step-index {
+  font-size: 9px;
+  color: var(--text-muted);
+}
+.step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.step-title {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.step-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pass .step-meta {
+  color: var(--repair-pass);
+}
+.fail .step-meta {
+  color: var(--sem-rose);
+}
+.running .step-meta {
+  color: var(--sem-amber);
+}
+.running-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: solbit-pulse 350ms infinite;
+}
+.reference-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.reference-link:hover {
+  color: var(--text-primary);
+}
+.strategy-strip {
+  background: var(--bg-panel-solid);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.strategy-toggle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 36px;
+  border: 0;
+  padding: 0 14px;
+  background: transparent;
+  text-align: left;
+  color: var(--text-muted);
+}
+.strategy-label {
+  color: var(--text-secondary);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.strategy-preview {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strategy-toggle > svg {
+  flex-shrink: 0;
+}
+.strategy-description {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s var(--motion-ease);
+}
+.strategy-strip.expanded .strategy-description {
+  grid-template-rows: 1fr;
+}
+.strategy-description > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.strategy-description p {
+  padding: 0 14px 12px;
+  max-height: 140px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+.stage-alerts {
+  flex-shrink: 0;
+  max-height: 100px;
+  overflow: auto;
+  font-size: 11px;
+}
+.diff-stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.evidence-terminal {
+  display: flex;
+  flex-direction: column;
+  height: 210px;
+  flex: 0 0 210px;
+  min-height: 0;
+  background: var(--bg-code);
+  border-top: 1px solid var(--border-subtle);
+}
+.evidence-terminal.folded {
+  height: 36px;
+  flex-basis: 36px;
+}
+.terminal-head {
+  height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 0 8px;
+  background: var(--bg-panel-solid);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.evidence-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  height: 100%;
+}
+.evidence-tabs button {
+  white-space: nowrap;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10px;
+  border-radius: 6px;
+}
+.evidence-tabs button.active {
+  background: var(--bg-selected);
+  color: var(--text-primary);
+}
+.terminal-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 16px;
+  font-size: 11px;
+}
+.terminal-waiting {
+  color: var(--text-muted);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.terminal-waiting p {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  font-size: 11px;
+  padding-top: 12px;
+}
+.tab-stack {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
-.req-context {
-  font-size: 12px;
-  color: var(--text-secondary);
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-}
-
-.req-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.req-textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  font-size: 13px;
-  line-height: 1.5;
-  resize: vertical;
-}
-
-.req-textarea:focus {
-  border-color: var(--brand);
-  outline: none;
-}
-
-.req-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.req-hint {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.pipeline-meta-tags {
-  display: flex;
-  gap: 8px;
-}
-
-.pipeline-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  padding: 16px;
-}
-
-.pipe-step {
-  padding: 13px 15px;
-  border-radius: 11px;
-  border: 1px solid var(--border-subtle);
-  border-top: 3px solid var(--border-strong);
-  background: var(--bg-elevated);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pipe-step.pass { border-top-color: var(--sem-emerald); }
-.pipe-step.fail { border-top-color: var(--sem-rose); }
-.pipe-step.running { border-top-color: var(--sem-sky); }
-
-.pipe-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.pipe-num {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--brand-light);
-}
-
-.pipe-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-}
-
-.pipe-badge.pass {
-  background: var(--sem-emerald-soft);
-  color: var(--sem-emerald);
-}
-
-.pipe-badge.fail {
-  background: var(--sem-rose-soft);
-  color: var(--sem-rose);
-}
-
-.pipe-badge.running {
-  background: var(--sem-sky-soft);
-  color: var(--sem-sky);
-}
-
-.pipe-title {
-  font-size: 13px;
-  color: var(--text-primary);
-}
-
-.pipe-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.pipeline-alerts {
-  padding: 0 16px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.pipeline-summary {
-  padding: 12px 16px;
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.ai-explain {
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--text-secondary);
-}
-
-.ai-explain strong {
-  color: var(--text-primary);
-}
-
-.usage-strip {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.tab-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 8px;
-}
-
 .tab-status-row {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
-
 .tab-reason {
-  font-size: 12px;
   color: var(--text-secondary);
+  font-size: 11px;
 }
-
+.evidence-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+}
+.evidence-badge.pass {
+  color: var(--repair-pass);
+  background: var(--sem-emerald-soft);
+}
+.evidence-badge.fail {
+  color: var(--sem-rose);
+  background: var(--sem-rose-soft);
+}
+.evidence-badge.running {
+  color: var(--sem-amber);
+  background: var(--sem-amber-soft);
+}
 .evidence-pre {
   margin: 0;
-  padding: 12px;
-  border-radius: 6px;
-  background: var(--bg-code);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  padding: 8px 0;
+  color: var(--text-secondary);
   font-size: 11px;
-  line-height: 1.6;
+  line-height: 1.7;
   white-space: pre-wrap;
-  max-height: 360px;
-  overflow: auto;
+  overflow-wrap: anywhere;
 }
-
 .tab-empty {
-  font-size: 12px;
   color: var(--text-muted);
+  font-size: 11px;
   padding: 8px 0;
 }
-
 .foundry-split,
 .before-after-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 24px;
 }
-
 .group-title {
-  margin: 0 0 10px;
-  font-size: 12px;
-  color: var(--text-primary);
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
-
-.check-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .check-card {
-  padding: 11px 13px;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--border-strong);
-  background: var(--bg-elevated);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
-
-.check-card.pass { border-left-color: var(--sem-emerald); }
-.check-card.fail { border-left-color: var(--sem-rose); }
-
 .check-top {
   display: flex;
   align-items: center;
+  gap: 12px;
   justify-content: space-between;
-  gap: 8px;
 }
-
 .check-top code {
-  font-size: 11px;
-  color: var(--text-primary);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
-
 .check-card p {
   margin-top: 6px;
-  font-size: 11px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  font-size: 10px;
 }
-
 .stage-col {
-  padding: 15px;
-  border-radius: 11px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
+  min-width: 0;
 }
-
 .stage-col-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
 }
-
+.stage-col-head strong {
+  font-size: 11px;
+  font-weight: 500;
+}
 .stage-err {
   color: var(--sem-rose);
-  font-size: 12px;
+  overflow-wrap: anywhere;
 }
-
 .finding-ul {
+  padding: 0;
   margin: 0;
-  padding-left: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  list-style: none;
 }
-
-.finding-ul li strong {
-  font-size: 12px;
-  color: var(--text-primary);
+.finding-ul li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
-
-.finding-ul li p {
-  margin-top: 3px;
-  font-size: 12px;
-  line-height: 1.55;
+.finding-ul strong {
+  font-weight: 400;
+  font-size: 10px;
+}
+.finding-ul p {
+  margin-top: 6px;
   color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.7;
 }
-
-@media (max-width: 960px) {
-  .pipeline-grid,
+.repair-workbench {
+  --repair-pass: #87b6a0;
+  --repair-selected: rgba(255, 255, 255, 0.06);
+}
+:global([data-theme='light']) .repair-workbench {
+  --repair-pass: #41785b;
+  --repair-selected: rgba(28, 14, 12, 0.06);
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .pipeline-bar {
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .pipeline-node {
+    gap: 5px;
+    padding-right: 4px;
+  }
+  .pipeline-node + .pipeline-node {
+    margin-left: 10px;
+  }
+  .pipeline-node + .pipeline-node::before {
+    left: -10px;
+  }
+  .step-title {
+    font-size: 10px;
+  }
+  .reference-link {
+    font-size: 9px;
+  }
+}
+@media (max-width: 900px) {
+  .repair-workbench,
+  .repair-workbench.collapsed {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+    min-height: calc(100dvh - 52px);
+  }
+  .sidebar-scroll {
+    overflow: visible;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .candidate-config {
+    border-top: 0;
+    border-left: 1px solid var(--border-subtle);
+  }
+  .usage-telemetry {
+    grid-column: 1 / -1;
+    padding: 14px 16px;
+  }
+  .usage-telemetry dl {
+    flex-direction: row;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .usage-telemetry dl > div {
+    gap: 12px;
+  }
+  .telemetry-title {
+    margin-bottom: 12px;
+  }
+  .cost-label {
+    margin-top: 12px;
+  }
+  .repair-stage {
+    min-height: 700px;
+  }
+  .pipeline-bar {
+    overflow-x: auto;
+  }
+  .pipeline-track {
+    min-width: 540px;
+  }
+  .reference-link {
+    margin-left: 8px;
+  }
+  .diff-stage {
+    height: 60dvh;
+    flex: none;
+    min-height: 340px;
+  }
+  .strategy-preview {
+    display: none;
+  }
+  .strategy-toggle {
+    justify-content: space-between;
+  }
+  .evidence-terminal {
+    height: 260px;
+    flex-basis: 260px;
+  }
+  .foundry-split,
+  .before-after-grid {
+    gap: 14px;
+  }
+}
+@media (max-width: 520px) {
+  .sidebar-scroll {
+    display: flex;
+  }
+  .candidate-config {
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
   .foundry-split,
   .before-after-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.pipeline-node {
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    box-shadow 200ms var(--motion-ease),
+    background-color 200ms var(--motion-ease);
+}
+.pipeline-node.selected {
+  box-shadow: inset 0 0 0 1px rgba(232, 90, 42, 0.38);
+  background: rgba(232, 90, 42, 0.035);
+}
+.is-generating .pipeline-node + .pipeline-node::before {
+  color: var(--brand);
+  animation: connector-flow 350ms var(--motion-ease) infinite alternate;
+}
+@keyframes connector-flow {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.8;
   }
 }
 </style>

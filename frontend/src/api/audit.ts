@@ -9,9 +9,9 @@ export const methodName: Record<Method, string> = {
 }
 
 export const colors: Record<Method, string> = {
-  rules: '#60A5FA',
-  slither: '#34D399',
-  llm: '#38BDF8',
+  rules: '#78716C',
+  slither: '#5B8A72',
+  llm: '#D49A5A',
   collaborative: '#E85A2A',
 }
 
@@ -169,7 +169,9 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     const r = await fetch(path, { ...init, signal: c.signal })
     if (!r.ok) {
       const d = await r.json().catch(() => ({ detail: '服务暂不可用' }))
-      throw new Error(typeof d.detail === 'string' ? d.detail : '请求参数无效，请检查输入')
+      throw new Error(
+        typeof d.detail === 'string' ? d.detail : '请求参数无效，请检查输入',
+      )
     }
     return await r.json()
   } catch (e) {
@@ -182,5 +184,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
-export const percent = (n: number | null | undefined) => (n == null ? '—' : `${(n * 100).toFixed(2)}%`)
-export const date = (s: string) => new Date(s).toLocaleString('zh-CN', { hour12: false })
+export const percent = (n: number | null | undefined) =>
+  n == null ? '—' : `${(n * 100).toFixed(2)}%`
+export const date = (s: string) =>
+  new Date(s).toLocaleString('zh-CN', { hour12: false })

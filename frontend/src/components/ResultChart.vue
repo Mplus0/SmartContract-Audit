@@ -2,13 +2,26 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import * as echarts from 'echarts/core'
 import { BarChart } from 'echarts/charts'
-import { TooltipComponent, GridComponent, LegendComponent, AriaComponent } from 'echarts/components'
+import {
+  TooltipComponent,
+  GridComponent,
+  LegendComponent,
+  AriaComponent,
+} from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { colors, methodName, categories, type Metric } from '../api/audit'
 import { useTheme } from '../composables/useTheme'
+import { precisionEase } from '../composables/useMicroInteractions'
 import { exportChartPng, getEchartsPalette } from '../utils/echartsTheme'
 
-echarts.use([BarChart, TooltipComponent, GridComponent, LegendComponent, AriaComponent, CanvasRenderer])
+echarts.use([
+  BarChart,
+  TooltipComponent,
+  GridComponent,
+  LegendComponent,
+  AriaComponent,
+  CanvasRenderer,
+])
 
 const props = defineProps<{ metrics: Metric[]; kind: 'overall' | 'category' }>()
 const { isDark } = useTheme()
@@ -21,13 +34,23 @@ function render() {
   const palette = getEchartsPalette(isDark.value)
   const methods = [...new Set(props.metrics.map((r) => r.method))]
   const overall = props.kind === 'overall'
-  const labels = overall ? ['Precision', 'Recall', 'F1-score'] : Object.values(categories)
+  const labels = overall
+    ? ['Precision', 'Recall', 'F1-score']
+    : Object.values(categories)
   const keys = overall ? ['precision', 'recall', 'f1'] : Object.keys(categories)
 
   chart.setOption(
     {
       backgroundColor: 'transparent',
-      animationDuration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240,
+      animationEasing: precisionEase,
+      animationEasingUpdate: precisionEase,
+      animationDurationUpdate: matchMedia('(prefers-reduced-motion: reduce)')
+        .matches
+        ? 0
+        : 240,
+      animationDuration: matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 0
+        : 240,
       aria: {
         enabled: true,
         label: {
@@ -38,9 +61,17 @@ function render() {
                 '：' +
                 keys
                   .map((k, i) => {
-                    const row = props.metrics.find((r) => r.method === m && r.category === (overall ? 'all' : k))
-                    const v = overall ? row?.[k as 'precision' | 'recall' | 'f1'] : row?.f1
-                    return labels[i] + (v == null ? '不适用' : `${(v * 100).toFixed(2)}%`)
+                    const row = props.metrics.find(
+                      (r) =>
+                        r.method === m && r.category === (overall ? 'all' : k),
+                    )
+                    const v = overall
+                      ? row?.[k as 'precision' | 'recall' | 'f1']
+                      : row?.f1
+                    return (
+                      labels[i] +
+                      (v == null ? '不适用' : `${(v * 100).toFixed(2)}%`)
+                    )
                   })
                   .join('，'),
             )
@@ -48,7 +79,7 @@ function render() {
         },
       },
       textStyle: {
-        fontFamily: "'Inter', 'PingFang SC', sans-serif",
+        fontFamily: "'JetBrains Mono', 'PingFang SC', monospace",
         color: palette.muted,
       },
       grid: { left: 48, right: 16, top: 20, bottom: 56 },
@@ -57,7 +88,7 @@ function render() {
         icon: 'rect',
         itemWidth: 10,
         itemHeight: 10,
-        textStyle: { color: palette.text, fontSize: 12 },
+        textStyle: { color: palette.text, fontSize: 10 },
       },
       tooltip: {
         trigger: 'axis',
@@ -68,7 +99,8 @@ function render() {
           fontFamily: "'JetBrains Mono', monospace",
           fontSize: 12,
         },
-        valueFormatter: (v: any) => (v == null ? '—' : `${Number(v).toFixed(2)}%`),
+        valueFormatter: (v: any) =>
+          v == null ? '—' : `${Number(v).toFixed(2)}%`,
       },
       xAxis: {
         type: 'category',
@@ -94,11 +126,15 @@ function render() {
         name: methodName[m],
         type: 'bar',
         barMaxWidth: 26,
-        itemStyle: { color: colors[m], borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color: colors[m], borderRadius: [3, 3, 0, 0] },
         emphasis: { focus: 'series' },
         data: keys.map((k) => {
-          const row = props.metrics.find((r) => r.method === m && r.category === (overall ? 'all' : k))
-          const v = overall ? row?.[k as 'precision' | 'recall' | 'f1'] : row?.f1
+          const row = props.metrics.find(
+            (r) => r.method === m && r.category === (overall ? 'all' : k),
+          )
+          const v = overall
+            ? row?.[k as 'precision' | 'recall' | 'f1']
+            : row?.f1
           return v == null ? null : Number((v * 100).toFixed(2))
         }),
       })),
@@ -116,7 +152,9 @@ defineExpose({ exportPng })
 onMounted(() => {
   if (!root.value) return
   chart = echarts.init(root.value)
-  resize = new ResizeObserver(() => chart?.resize())
+  resize = new ResizeObserver(() => {
+    if (root.value?.clientWidth) chart?.resize()
+  })
   resize.observe(root.value)
   render()
 })
@@ -134,13 +172,17 @@ onUnmounted(() => {
     ref="root"
     class="result-chart"
     role="img"
-    :aria-label="kind === 'overall' ? 'Precision、Recall、F1 对比图' : '按漏洞类别的 F1 对比图'"
+    :aria-label="
+      kind === 'overall'
+        ? 'Precision、Recall、F1 对比图'
+        : '按漏洞类别的 F1 对比图'
+    "
   />
 </template>
 
 <style scoped>
 .result-chart {
-  height: 290px;
+  height: 240px;
   width: 100%;
   padding: 10px 6px 4px;
 }

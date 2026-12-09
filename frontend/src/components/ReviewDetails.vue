@@ -300,7 +300,7 @@ const supplementedFindings = computed(() => {
 
 .rv-stat-pill {
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   display: flex;
@@ -375,7 +375,7 @@ const supplementedFindings = computed(() => {
 
 .rv-card {
   padding: 13px 15px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--border-strong);
   background: var(--bg-elevated);
@@ -431,7 +431,7 @@ const supplementedFindings = computed(() => {
 
 .rv-details {
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 11px 15px;
   background: var(--bg-elevated);
 }

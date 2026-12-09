@@ -1,16 +1,36 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch, computed } from 'vue'
 import * as echarts from 'echarts/core'
 import { HeatmapChart } from 'echarts/charts'
-import { TooltipComponent, GridComponent, VisualMapComponent } from 'echarts/components'
+import {
+  TooltipComponent,
+  GridComponent,
+  VisualMapComponent,
+} from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { methodName, type Method, type Metric } from '../api/audit'
 import { useTheme } from '../composables/useTheme'
+import { precisionEase } from '../composables/useMicroInteractions'
 import { exportChartPng, getEchartsPalette } from '../utils/echartsTheme'
 
-echarts.use([HeatmapChart, TooltipComponent, GridComponent, VisualMapComponent, CanvasRenderer])
+echarts.use([
+  HeatmapChart,
+  TooltipComponent,
+  GridComponent,
+  VisualMapComponent,
+  CanvasRenderer,
+])
 
-const props = defineProps<{ metrics: Metric[]; methods: Method[] }>()
+const props = defineProps<{
+  metrics: Metric[]
+  methods: Method[]
+  focusedMethod?: Method | null
+}>()
+const chartHeight = ref(174)
+const chartInset = ref(6)
+const focusedRow = computed(() =>
+  props.focusedMethod ? props.methods.indexOf(props.focusedMethod) : -1,
+)
 const { isDark } = useTheme()
 const root = ref<HTMLElement>()
 let chart: echarts.ECharts | undefined
@@ -37,7 +57,15 @@ function render() {
   chart.setOption(
     {
       backgroundColor: 'transparent',
-      animationDuration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200,
+      animationEasing: precisionEase,
+      animationEasingUpdate: precisionEase,
+      animationDurationUpdate: matchMedia('(prefers-reduced-motion: reduce)')
+        .matches
+        ? 0
+        : 200,
+      animationDuration: matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 0
+        : 200,
       grid: { left: 96, right: 20, top: 14, bottom: 32 },
       tooltip: {
         position: 'top',
@@ -79,7 +107,12 @@ function render() {
         max: maxVal,
         show: false,
         inRange: {
-          color: [palette.heatmapZero, palette.heatmapLow, palette.heatmapMid, palette.heatmapHigh],
+          color: [
+            palette.heatmapZero,
+            palette.heatmapLow,
+            palette.heatmapMid,
+            palette.heatmapHigh,
+          ],
         },
       },
       series: [
@@ -92,12 +125,12 @@ function render() {
             fontFamily: "'JetBrains Mono', monospace",
             fontWeight: 600,
             fontSize: 12,
-            color: isDark.value ? '#F4F4F5' : '#0F172A',
+            color: isDark.value ? '#F4EDE8' : '#1C0E0C',
           },
           itemStyle: {
             borderColor: palette.surfaceBg,
-            borderWidth: 3,
-            borderRadius: 4,
+            borderWidth: 1,
+            borderRadius: 2,
           },
         },
       ],
@@ -115,12 +148,23 @@ defineExpose({ exportPng })
 onMounted(() => {
   if (!root.value) return
   chart = echarts.init(root.value)
-  resize = new ResizeObserver(() => chart?.resize())
+  chartHeight.value = chart.getHeight()
+  chartInset.value = parseFloat(getComputedStyle(root.value).paddingTop) || 0
+  resize = new ResizeObserver(() => {
+    if (root.value?.clientWidth) {
+      chart?.resize()
+      chartHeight.value = chart?.getHeight() || 174
+      chartInset.value =
+        parseFloat(getComputedStyle(root.value).paddingTop) || 0
+    }
+  })
   resize.observe(root.value)
   render()
 })
 
-watch(() => [props.metrics, props.methods, isDark.value], render, { deep: true })
+watch(() => [props.metrics, props.methods, isDark.value], render, {
+  deep: true,
+})
 
 onUnmounted(() => {
   resize?.disconnect()
@@ -129,13 +173,45 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="root" class="heatmap-chart" role="img" aria-label="混淆矩阵热力图" />
+  <div class="heatmap-shell">
+    <div
+      ref="root"
+      class="heatmap-chart"
+      role="img"
+      aria-label="混淆矩阵热力图"
+    />
+    <span
+      v-if="focusedRow >= 0"
+      class="heatmap-method-indicator"
+      aria-hidden="true"
+      :style="{
+        top: `${chartInset + 14 + ((chartHeight - 46) / methods.length) * focusedRow}px`,
+        height: `${(chartHeight - 46) / methods.length}px`,
+      }"
+    />
+  </div>
 </template>
 
 <style scoped>
 .heatmap-chart {
-  height: 220px;
+  height: 180px;
   width: 100%;
   padding: 6px 8px 0;
+}
+
+.heatmap-shell {
+  position: relative;
+  min-width: 0;
+}
+.heatmap-method-indicator {
+  position: absolute;
+  left: 1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--brand);
+  pointer-events: none;
+  transition:
+    top 200ms var(--motion-ease),
+    height 200ms var(--motion-ease);
 }
 </style>

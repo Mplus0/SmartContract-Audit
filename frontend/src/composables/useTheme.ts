@@ -18,7 +18,7 @@ function applyDocumentTheme(mode: ThemeMode) {
   document.documentElement.dataset.theme = mode
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) {
-    meta.setAttribute('content', mode === 'dark' ? '#0E0606' : '#FAF7F5')
+    meta.setAttribute('content', mode === 'dark' ? '#0B0707' : '#FAF7F5')
   }
 }
 
@@ -43,10 +43,12 @@ export function useTheme() {
 
   const themeOverrides = computed<GlobalThemeOverrides>(() => {
     const dark = isDark.value
-    const border = dark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(28, 14, 12, 0.12)'
-    const borderHover = dark ? 'rgba(242, 125, 61, 0.55)' : 'rgba(232, 90, 42, 0.6)'
-    const bgSurface = dark ? '#160B0A' : '#FFFFFF'
-    const bgElevated = dark ? '#20100E' : '#F4EEEA'
+    const border = dark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(28, 14, 12, 0.12)'
+    const borderHover = dark
+      ? 'rgba(255, 255, 255, 0.16)'
+      : 'rgba(28, 14, 12, 0.22)'
+    const bgSurface = dark ? '#110C0B' : '#FFFFFF'
+    const bgElevated = dark ? '#191311' : '#F4EEEA'
     const textMain = dark ? '#FFFFFF' : '#1C0E0C'
     const textMuted = dark ? 'rgba(255, 255, 255, 0.72)' : '#5B4540'
 
@@ -60,15 +62,17 @@ export function useTheme() {
         successColor: '#34D399',
         warningColor: '#F59E0B',
         errorColor: '#F43F5E',
-        borderRadius: '10px',
+        borderRadius: '6px',
         borderRadiusSmall: '6px',
-        fontFamily: "'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif",
-        fontFamilyMono: "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
+        fontFamily:
+          "'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif",
+        fontFamilyMono:
+          "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
         fontSize: '13px',
         textColorBase: textMain,
         textColor1: textMain,
         textColor2: textMuted,
-        bodyColor: dark ? '#0E0606' : '#FAF7F5',
+        bodyColor: dark ? '#0B0707' : '#FAF7F5',
         cardColor: bgSurface,
         modalColor: bgSurface,
         popoverColor: bgElevated,
@@ -79,8 +83,8 @@ export function useTheme() {
         heightMedium: '36px',
         heightLarge: '40px',
         fontWeight: '600',
-        borderRadiusMedium: '10px',
-        borderRadiusLarge: '999px',
+        borderRadiusMedium: '6px',
+        borderRadiusLarge: '6px',
         textColorPrimary: '#FFFFFF',
         textColorHoverPrimary: '#FFFFFF',
         textColorPressedPrimary: '#FFFFFF',
@@ -93,39 +97,45 @@ export function useTheme() {
             colorActive: bgElevated,
             border: `1px solid ${border}`,
             borderHover: `1px solid ${borderHover}`,
-            borderActive: '1px solid #E85A2A',
-            borderFocus: '1px solid #E85A2A',
-            boxShadowActive: '0 0 0 2px rgba(232, 90, 42, 0.2)',
-            boxShadowFocus: '0 0 0 2px rgba(232, 90, 42, 0.2)',
-            borderRadius: '10px',
+            borderActive: `1px solid ${borderHover}`,
+            borderFocus: `1px solid ${borderHover}`,
+            boxShadowActive: 'none',
+            boxShadowFocus: 'none',
+            borderRadius: '6px',
           },
           InternalSelectMenu: {
             color: bgElevated,
-            optionColorActive: 'rgba(232, 90, 42, 0.16)',
-            optionColorPending: dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(28, 14, 12, 0.05)',
-            optionTextColorActive: '#F27D3D',
+            optionColorActive: dark
+              ? 'rgba(255,255,255,0.09)'
+              : 'rgba(28,14,12,0.08)',
+            optionColorPending: dark
+              ? 'rgba(255, 255, 255, 0.07)'
+              : 'rgba(28, 14, 12, 0.05)',
+            optionTextColorActive: textMain,
           },
         },
       },
       Tabs: {
-        tabColorSegment: bgElevated,
+        tabColorSegment: dark
+          ? 'rgba(255,255,255,0.09)'
+          : 'rgba(28,14,12,0.08)',
         colorSegment: dark ? 'rgba(14, 6, 6, 0.8)' : '#EAE1DC',
-        tabBorderRadius: '8px',
+        tabBorderRadius: '6px',
         tabTextColorActiveSegment: textMain,
         tabTextColorSegment: textMuted,
         barColor: '#E85A2A',
-        tabTextColorActiveBar: '#F27D3D',
-        tabTextColorActiveLine: '#F27D3D',
+        tabTextColorActiveBar: textMain,
+        tabTextColorActiveLine: textMain,
       },
       Checkbox: {
         colorChecked: '#E85A2A',
         borderChecked: '1px solid #E85A2A',
-        borderFocus: '1px solid #E85A2A',
-        boxShadowFocus: '0 0 0 2px rgba(232, 90, 42, 0.2)',
+        borderFocus: `1px solid ${borderHover}`,
+        boxShadowFocus: 'none',
         checkMarkColor: '#FFFFFF',
       },
       Alert: {
-        borderRadius: '10px',
+        borderRadius: '6px',
       },
       Drawer: {
         color: bgSurface,

@@ -20,16 +20,16 @@ export function getEchartsPalette(isDark: boolean): EchartsPalette {
     return {
       text: 'rgba(255, 255, 255, 0.88)',
       muted: 'rgba(255, 255, 255, 0.52)',
-      axisLine: 'rgba(255, 255, 255, 0.14)',
-      splitLine: 'rgba(255, 255, 255, 0.08)',
-      tooltipBg: '#20100E',
-      tooltipBorder: 'rgba(255, 255, 255, 0.16)',
+      axisLine: 'rgba(255, 255, 255, 0.06)',
+      splitLine: 'rgba(255, 255, 255, 0.05)',
+      tooltipBg: '#110C0B',
+      tooltipBorder: 'rgba(255, 255, 255, 0.06)',
       tooltipText: '#FFFFFF',
-      surfaceBg: '#160B0A',
-      heatmapZero: '#1E0F0D',
-      heatmapLow: '#681C13',
-      heatmapMid: '#BD411E',
-      heatmapHigh: '#F27D3D',
+      surfaceBg: '#0B0707',
+      heatmapZero: '#1B100C',
+      heatmapLow: '#57321D',
+      heatmapMid: '#9C542B',
+      heatmapHigh: '#E85A2A',
     }
   }
   return {
@@ -42,13 +42,17 @@ export function getEchartsPalette(isDark: boolean): EchartsPalette {
     tooltipText: '#1C0E0C',
     surfaceBg: '#FFFFFF',
     heatmapZero: '#F4EEEA',
-    heatmapLow: '#FED7AA',
-    heatmapMid: '#FB923C',
+    heatmapLow: '#E7C8A5',
+    heatmapMid: '#CF8B50',
     heatmapHigh: '#E85A2A',
   }
 }
 
-export function exportChartPng(chart: echarts.ECharts | undefined, filename: string, isDark: boolean) {
+export function exportChartPng(
+  chart: echarts.ECharts | undefined,
+  filename: string,
+  isDark: boolean,
+) {
   if (!chart) return
   const palette = getEchartsPalette(isDark)
   const url = chart.getDataURL({
