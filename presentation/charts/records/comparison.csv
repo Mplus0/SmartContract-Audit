@@ -1,0 +1,4 @@
+﻿category,contract,status,before_count,after_count,generation,compile,foundry,security_pass,security_expected,functional_pass,functional_expected,generation_seconds,total_seconds,before_target,after_target,api_calls,input_tokens,output_tokens,unknown_cost_calls,lower_usd,upper_usd
+reentrancy,ReentrancyVault,finished,1,0,success,passed,passed,1,1,2,2,6.93666547399971,15.22949409100056,True,False,3,1874,1883,0,0.001354452,0.002708904
+access_control,InitializableWallet,finished,1,0,success,passed,passed,1,1,2,2,10.17855595600031,18.510881611000514,True,False,3,1781,3211,0,0.00209967,0.00419934
+unchecked_external_call,UncheckedPayout,finished,1,0,success,passed,passed,1,1,2,2,8.617256763000114,15.419455648999246,True,False,3,1780,2414,0,0.00162132,0.00324264
