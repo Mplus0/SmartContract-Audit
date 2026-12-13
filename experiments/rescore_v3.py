@@ -9,7 +9,7 @@ from experiments.run import ROOT, export, freeze, sha, verify, write_json
 from experiments.teaching_v3 import OUT
 
 OLD = RESULTS / 'extension-test-v1'
-TARGET = RESULTS / 'extension-v2'
+TARGET = RESULTS / 'Extension v2'
 
 
 def trial(plan, sample, method, turn):

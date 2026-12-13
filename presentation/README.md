@@ -45,7 +45,7 @@ docker compose -f docker/compose.yml up -d
 | 入口 | 展示内容 |
 | --- | --- |
 | [合约审计](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/audit?task=783a2aee-8bad-4ac2-886a-bb756be7af55) | 已完成的 UncheckedPayout 上传任务，查看源码、一个协同发现和复核依据。 |
-| [实验结果](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/experiments?run=extension-v2) | 四种方法的冻结结果，可切换分母、检索错误记录、查看协同复核。 |
+| [实验结果](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/experiments?run=Extension%20v2) | 四种方法的冻结结果，可切换分母、检索错误记录、查看协同复核。 |
 | [AI 辅助修复](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/repair?job=9f22768d-7888-4167-a369-95e700c1f790) | 同一来源任务的候选、Diff、编译与 Foundry 记录；左栏可切换三个归档教学案例。 |
 | [漏洞案例](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/manual-repair?case=reentrancy) | 重入教学案例的人工修复对照、代码差异与历史断言。 |
 
@@ -77,7 +77,7 @@ docker compose -f docker/compose.yml up -d
 离线包中的 [charts/records](charts/records/) 保留历史及当前数据集划分、v3 增量复评指标与开销、逐样本预测和修复结果表。`reviews.csv` 从 16 条协同记录中逐条提取，失败任务的计数留空。图表直接读取本地 `experiment-data.js`。只有重新导出数据时才需要完整项目仓库。SOLBIT 实时入口需要另行启动本机 Web 服务。
 
 - P05 展示 v3 的 40 份合约、26 个家族和 24/16 的开发与测试划分。P09 说明 60 条历史记录与 4 条新增记录的来源。公共标签仍待人工复核。[数据集说明](../datasets/README.md)
-- P10 按共同成功的 15 份合约、45 个组合绘图。P11 用全部 16 份合约比较成功率、累计耗时和估算费用，两种模型方法都成功 15 份。耗时和费用来自两批记录，图中使用估算上界。[复评分析](../experiments/results/extension-v2/analysis.md)
+- P10 按共同成功的 15 份合约、45 个组合绘图。P11 用全部 16 份合约比较成功率、累计耗时和估算费用，两种模型方法都成功 15 份。耗时和费用来自两批记录，图中使用估算上界。[复评分析](../experiments/results/Extension%20v2/analysis.md)
 - P06 按教学合约的执行顺序展示状态变化。P13 读取实际候选的编译、复查及 Foundry 记录，依据真实 Diff 对比余额扣减和转账的先后顺序。[三例汇总](../experiments/results/ai-repair-v2/comparison.csv) · [原始差异](../experiments/results/ai-repair-v2/reentrancy/changes.diff)
 - 封面、结束页与校徽取自深圳大学答辩模板。P14 的 SOLBIT 标识来自项目前端，三个工作台入口使用归档截图。实验结果的备用入口打开新版 P10。
 

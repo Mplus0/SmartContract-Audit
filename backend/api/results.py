@@ -17,7 +17,9 @@ ALLOWED = {'evaluation.json', 'detections.json', 'metrics.csv', 'predictions.csv
 
 
 def run_path(run_id):
-    if not re.fullmatch(r'[a-zA-Z0-9_-]+', run_id):
+    if run_id == 'extension-v2':
+        run_id = 'Extension v2'
+    if run_id != 'Extension v2' and not re.fullmatch(r'[a-zA-Z0-9_-]+', run_id):
         raise HTTPException(404, '实验不存在')
     path = RESULTS/run_id
     if not (path/'evaluation.json').is_file():
@@ -27,7 +29,9 @@ def run_path(run_id):
 
 @router.get('')
 def runs():
-    return [{'id': p.name} for p in sorted(RESULTS.iterdir(), reverse=True) if p.is_dir() and (p/'evaluation.json').is_file()]
+    published = (p.name for p in RESULTS.iterdir() if p.is_dir() and (p/'evaluation.json').is_file())
+    ordered = sorted(published, key=lambda name: (name == 'Extension v2', name.casefold()), reverse=True)
+    return [{'id': name} for name in ordered]
 
 
 @router.get('/{run_id}')
@@ -44,7 +48,7 @@ def details(run_id: str):
                            f"新增 {len(provenance['new_ids'])} 份。耗时和费用包含两批记录。")
     if run_id == 'baseline-test-v1':
         limitations.append('上次中断可能产生未记录的模型费用，已保存费用区间不包含该未知部分。')
-    return {'id': run_id, 'evaluation': evaluation,
+    return {'id': path.name, 'evaluation': evaluation,
             'manifest': {k: manifest[k] for k in ('frozen_at', 'split', 'samples', 'llm_configuration', 'protocol')},
             'limitations': limitations}
 

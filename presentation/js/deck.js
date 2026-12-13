@@ -25,7 +25,7 @@ for (const slide of slides) {
 const { webBase, auditTask, repairJob } = window.presentationConfig;
 const routes = {
   audit: auditTask ? '/audit?task=' + encodeURIComponent(auditTask) : '/audit',
-  results: '/experiments?run=extension-v2',
+  results: '/experiments?run=Extension%20v2',
   repair: repairJob ? '/repair?job=' + encodeURIComponent(repairJob) : '/repair?case=reentrancy',
   cases: '/manual-repair?case=reentrancy',
 };

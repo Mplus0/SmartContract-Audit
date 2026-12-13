@@ -7,7 +7,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent
 RESULTS = OUT.parents[1] / "experiments/results"
-EXT = RESULTS / "extension-v2"
+EXT = RESULTS / "Extension v2"
 METHODS = {"rules": "Rules", "slither": "Slither", "llm": "LLM", "collaborative": "Slither + LLM"}
 
 

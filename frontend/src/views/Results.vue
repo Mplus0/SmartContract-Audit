@@ -127,7 +127,6 @@ let sourceGeneration = 0
 let reviewGeneration = 0
 
 function runShortLabel(id: string) {
-  if (id === 'extension-v2') return 'Extension v2'
   if (id === 'extension-test-v1') return 'Extension'
   if (id === 'baseline-test-v2') return 'Baseline v2'
   if (id === 'baseline-test-v1') return 'Baseline v1'
@@ -312,8 +311,9 @@ onMounted(async () => {
   try {
     runs.value = await api('/api/results')
     if (runs.value.length) {
-      runId.value = runs.value.some((r) => r.id === route.query.run)
-        ? String(route.query.run)
+      const requested = route.query.run === 'extension-v2' ? 'Extension v2' : route.query.run
+      runId.value = runs.value.some((r) => r.id === requested)
+        ? String(requested)
         : runs.value[0]!.id
       await load(runId.value)
     }
@@ -365,7 +365,7 @@ onMounted(async () => {
               <span>{{ runShortLabel(r.id) }}</span>
             </button>
           </div>
-          <p v-if="run?.id === 'extension-v2'" class="scope-hint">
+          <p v-if="run?.id === 'Extension v2'" class="scope-hint">
             复用 15 份历史样本，补测 1 份。耗时与费用包含两批记录。
           </p>
         </section>
@@ -434,7 +434,7 @@ onMounted(async () => {
               </dd>
             </div>
           </dl>
-          <a :href="`/api/results/${run.id}/download/detections.json`"
+          <a :href="`/api/results/${encodeURIComponent(run.id)}/download/detections.json`"
             >下载逐条检测记录 ↗</a
           >
         </details>
@@ -455,11 +455,11 @@ onMounted(async () => {
         <div v-if="run" class="sidebar-bottom">
           <div class="download-actions">
             <a
-              :href="`/api/results/${run.id}/download/metrics.csv`"
+              :href="`/api/results/${encodeURIComponent(run.id)}/download/metrics.csv`"
               class="sb-btn"
               ><Download :size="12" />导出 CSV</a
             ><a
-              :href="`/api/results/${run.id}/download/evaluation.json`"
+              :href="`/api/results/${encodeURIComponent(run.id)}/download/evaluation.json`"
               class="sb-btn primary"
               ><Download :size="12" />完整 JSON 报告</a
             >
@@ -968,7 +968,7 @@ onMounted(async () => {
               placeholder="选择测试合约查看保存的复核明细"
               @update:value="loadReview"
             /><a
-              :href="`/api/results/${run.id}/download/analysis.md`"
+              :href="`/api/results/${encodeURIComponent(run.id)}/download/analysis.md`"
               class="analysis-link"
               >下载实验分析 analysis.md ↗</a
             >

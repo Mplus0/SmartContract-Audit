@@ -89,7 +89,7 @@ Rules 使用 solc AST 人工规则，Slither 使用静态分析，独立 LLM 读
 
 现有 **40 份公开合约**，按项目或案例家族划分为 **24 份开发集、16 份测试集**，当前 v3 共 26 个家族。40 份中有 29 份至少含一类目标阳性，11 份在三类目标下均为阴性。每份保留原始源码和去注释审计输入。真实标签依据、位置、版本和哈希可追溯，标签仍待团队人工复核。[数据集清单](datasets/README.md) · [划分](datasets/splits.json) · [编译记录](datasets/validation.json)
 
-v3 更换了 3 份样本，其中测试集更换 1 份。[Extension v2](experiments/results/extension-v2/analysis.md)复用 15 份历史测试样本并补测 1 份，四法共同成功 15 份，独立 LLM 与协同 F1 均为 88.89%。[查看增量结果](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/experiments?run=extension-v2)。以下表格与课件仍使用历史快照（v2 为 25 个家族）。
+v3 更换了 3 份样本，其中测试集更换 1 份。[Extension v2](experiments/results/Extension%20v2/analysis.md)复用 15 份历史测试样本并补测 1 份，四法共同成功 15 份，独立 LLM 与协同 F1 均为 88.89%。[查看增量结果](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/experiments?run=Extension%20v2)。以下表格与课件仍使用历史快照（v2 为 25 个家族）。
 
 下表展示**各方法共同成功且标签已知**的样本－类别组合上的 micro F1。执行失败计入覆盖率和耗时，未知标签从准确性分母排除。每份报告另有各方法自身可用样本的指标。
 
