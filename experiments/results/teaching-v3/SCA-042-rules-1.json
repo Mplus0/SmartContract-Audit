@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "report_type": "audit",
+  "generated_at": "2026-12-13T12:24:01.506896+00:00",
+  "taxonomy": {
+    "reentrancy": {
+      "label": "重入漏洞",
+      "swc_ids": [
+        "SWC-107"
+      ]
+    },
+    "access_control": {
+      "label": "访问控制漏洞",
+      "swc_ids": [
+        "SWC-105",
+        "SWC-106",
+        "SWC-115"
+      ]
+    },
+    "unchecked_external_call": {
+      "label": "未检查外部调用",
+      "swc_ids": [
+        "SWC-104"
+      ]
+    }
+  },
+  "severity_levels": [
+    "high",
+    "medium",
+    "low",
+    "informational",
+    "optimization"
+  ],
+  "confidence_levels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "result_statuses": [
+    "success",
+    "error"
+  ],
+  "results": [
+    {
+      "sample_id": "SCA-042",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.203066791999845,
+      "findings": [
+        {
+          "rule_id": "RULE-U001",
+          "vulnerability_type": "unchecked_external_call",
+          "severity": "medium",
+          "confidence": "medium",
+          "file": "input.sol",
+          "start_line": 14,
+          "end_line": 14,
+          "description": "低级调用的成功标志被丢弃，或未在失败时回滚/传播；调用失败可能继续执行。",
+          "evidence": [
+            {
+              "file": "input.sol",
+              "start_line": 14,
+              "end_line": 14,
+              "snippet": "msg.sender.send(amountToWithdraw)",
+              "description": "低级调用的成功标志被丢弃，或未在失败时回滚/传播；调用失败可能继续执行。"
+            }
+          ],
+          "contract": "SendBack",
+          "function": "withdrawBalance",
+          "recommendation": ""
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "4e0d9022dcba7b63e4273897fad007f7b8f527f191edcdaa086bc34c60836835",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "sample_count": 1,
+    "success": 1,
+    "error": 0,
+    "findings": 1,
+    "by_method": {
+      "rules": {
+        "total": 1,
+        "success": 1,
+        "error": 0,
+        "findings": 1
+      }
+    }
+  },
+  "metadata": {
+    "round": 1,
+    "plan_sha256": "30c1d5390697f26d63786be141d4d072a2ddbb60872fa92c6c628faa2d0f966f"
+  }
+}

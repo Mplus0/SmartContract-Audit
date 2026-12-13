@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "report_type": "audit",
+  "generated_at": "2026-12-13T12:24:11.457219+00:00",
+  "taxonomy": {
+    "reentrancy": {
+      "label": "重入漏洞",
+      "swc_ids": [
+        "SWC-107"
+      ]
+    },
+    "access_control": {
+      "label": "访问控制漏洞",
+      "swc_ids": [
+        "SWC-105",
+        "SWC-106",
+        "SWC-115"
+      ]
+    },
+    "unchecked_external_call": {
+      "label": "未检查外部调用",
+      "swc_ids": [
+        "SWC-104"
+      ]
+    }
+  },
+  "severity_levels": [
+    "high",
+    "medium",
+    "low",
+    "informational",
+    "optimization"
+  ],
+  "confidence_levels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "result_statuses": [
+    "success",
+    "error"
+  ],
+  "results": [
+    {
+      "sample_id": "SCA-041",
+      "method": "collaborative",
+      "status": "success",
+      "elapsed_seconds": 1.5115194169998176,
+      "findings": [],
+      "error": null,
+      "metadata": {
+        "input_sha256": "ff8c6b9121bc189a80a364462d4cc5523642dc34151d961056cb1c8772019789",
+        "slither": {
+          "sample_id": "SCA-041",
+          "method": "slither",
+          "status": "success",
+          "elapsed_seconds": 0.5079035839999051,
+          "findings": [],
+          "error": null,
+          "metadata": {
+            "input_sha256": "ff8c6b9121bc189a80a364462d4cc5523642dc34151d961056cb1c8772019789",
+            "mapping_version": "0.1.0",
+            "compiler_version": "0.4.24",
+            "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+            "slither_version": "0.11.6",
+            "slither_version_output": "0.11.6",
+            "solc_ast_format": "legacy",
+            "return_code": 255,
+            "stderr": "\nDetector: solc-version\nVersion constraint ^0.4.19 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- ABIDecodeTwoDimensionalArrayMemory\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- ImplicitConstructorCallvalueCheck\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- SignedArrayStorageCopy\n\t- ABIEncoderV2StorageArrayWithMultiSlotElement\n\t- DynamicConstructorArgumentsClippedABIV2\n\t- UninitializedFunctionPointerInConstructor_0.4.x\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ABIEncoderV2PackedStorage_0.4.x\n\t- ExpExponentCleanup\n\t- EventStructWrongData\n\t- NestedArrayFunctionCallDecoder.\nIt is used by:\n\t- ^0.4.19 (input.sol#5)\nsolc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity\ninput.sol analyzed (1 contracts with 102 detectors), 2 result(s) found\n",
+            "stdout": "Multiple frameworks detected: solc, Solc-json. Using solc (highest priority). Use --compile-force-framework to override.\n'solc --version' running\n'solc input.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --allow-paths .,/tmp/slither-audit-yrorik_b' running\n",
+            "phase": "analysis",
+            "report_available": true,
+            "raw_report": {
+              "success": true,
+              "error": null,
+              "results": {
+                "detectors": [
+                  {
+                    "elements": [],
+                    "description": "solc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\n",
+                    "markdown": "solc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\n",
+                    "first_markdown_element": "",
+                    "id": "1d687d794f954ee692ca1d58ad5dd8291a8a0b5c0bcc4409d2dd8afb7258e605",
+                    "check": "solc-version",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity"
+                  },
+                  {
+                    "elements": [
+                      {
+                        "type": "pragma",
+                        "name": "^0.4.19",
+                        "source_mapping": {
+                          "start": 119,
+                          "length": 24,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-yrorik_b/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            5
+                          ],
+                          "starting_column": 1,
+                          "ending_column": 25
+                        },
+                        "type_specific_fields": {
+                          "directive": [
+                            "solidity",
+                            "^",
+                            "0.4",
+                            ".19"
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "Version constraint ^0.4.19 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- ABIDecodeTwoDimensionalArrayMemory\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- ImplicitConstructorCallvalueCheck\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- SignedArrayStorageCopy\n\t- ABIEncoderV2StorageArrayWithMultiSlotElement\n\t- DynamicConstructorArgumentsClippedABIV2\n\t- UninitializedFunctionPointerInConstructor_0.4.x\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ABIEncoderV2PackedStorage_0.4.x\n\t- ExpExponentCleanup\n\t- EventStructWrongData\n\t- NestedArrayFunctionCallDecoder.\nIt is used by:\n\t- ^0.4.19 (input.sol#5)\n",
+                    "markdown": "Version constraint ^0.4.19 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- ABIDecodeTwoDimensionalArrayMemory\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- ImplicitConstructorCallvalueCheck\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- SignedArrayStorageCopy\n\t- ABIEncoderV2StorageArrayWithMultiSlotElement\n\t- DynamicConstructorArgumentsClippedABIV2\n\t- UninitializedFunctionPointerInConstructor_0.4.x\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ABIEncoderV2PackedStorage_0.4.x\n\t- ExpExponentCleanup\n\t- EventStructWrongData\n\t- NestedArrayFunctionCallDecoder.\nIt is used by:\n\t- [^0.4.19](input.sol#L5)\n",
+                    "first_markdown_element": "input.sol#L5",
+                    "id": "828e4a35ce50bb403302d2269aa4d02c3e8d6c0606e3b537737118175eea0dc4",
+                    "check": "solc-version",
+                    "impact": "Informational",
+                    "confidence": "High",
+                    "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity"
+                  }
+                ]
+              }
+            },
+            "raw_finding_count": 2,
+            "ignored_checks": {
+              "solc-version": 2
+            },
+            "ignored_finding_count": 2,
+            "warnings": [
+              "仅将固定映射中的检测项计入三类目标漏洞；其他项保留在原始报告中。"
+            ]
+          }
+        },
+        "alerts": [],
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-13T12:24:10.452710+00:00",
+            "estimated_cost": {
+              "lower_usd": 9.9618e-05,
+              "upper_usd": 0.000199236
+            },
+            "usage": {
+              "completion_tokens": 94,
+              "prompt_tokens": 539,
+              "total_tokens": 633,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": null,
+                "audio_tokens": null,
+                "reasoning_tokens": 82,
+                "rejected_prediction_tokens": null,
+                "text_tokens": null
+              },
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 256,
+                "image_tokens": null,
+                "text_tokens": null
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 283
+            },
+            "raw_response": {
+              "id": "dc7b85da-7471-4054-912f-f1e92d770098",
+              "choices": [
+                {
+                  "finish_reason": "stop",
+                  "index": 0,
+                  "logprobs": null,
+                  "message": {
+                    "content": "{\"reviews\":[],\"additions\":[]}",
+                    "refusal": null,
+                    "role": "assistant",
+                    "annotations": null,
+                    "audio": null,
+                    "function_call": null,
+                    "tool_calls": null,
+                    "reasoning_content": "We need answer only JSON. Need review given warnings empty, check three categories reentrancy, access_control, unchecked_external_call. Source simple. No external calls, no value transfer, no low-level call. Public run can update count, intended public. sub has require b<=a avoids underflow no issue relevant. No additions likely. reviews empty, additions empty. Need JSON object exactly."
+                  }
+                }
+              ],
+              "created": 1797164653,
+              "model": "deepseek-flash",
+              "object": "chat.completion",
+              "metadata": null,
+              "moderation": null,
+              "service_tier": null,
+              "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+              "usage": {
+                "completion_tokens": 94,
+                "prompt_tokens": 539,
+                "total_tokens": 633,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": null,
+                  "audio_tokens": null,
+                  "reasoning_tokens": 82,
+                  "rejected_prediction_tokens": null,
+                  "text_tokens": null
+                },
+                "prompt_tokens_details": {
+                  "audio_tokens": null,
+                  "cache_write_tokens": null,
+                  "cached_tokens": 256,
+                  "image_tokens": null,
+                  "text_tokens": null
+                },
+                "prompt_cache_hit_tokens": 256,
+                "prompt_cache_miss_tokens": 283
+              }
+            },
+            "response_id": "dc7b85da-7471-4054-912f-f1e92d770098",
+            "response_model": "deepseek-flash",
+            "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+            "finish_reason": "stop",
+            "status": "success",
+            "elapsed_seconds": 1.003440500999659
+          }
+        ],
+        "prompt_version": "collaborative-1.0",
+        "prompt_sha256": "d4e458d6e35f48a06eff8799f7d91053bd088696e38b4ea124c33818a164e0c0",
+        "configuration": {
+          "base_url": "https://api.deepseek.com",
+          "model": "deepseek-flash",
+          "thinking": true,
+          "reasoning_effort": "high",
+          "max_tokens": 8192,
+          "timeout": 120.0,
+          "max_attempts": 2,
+          "retry_delay": 1.0,
+          "max_input_bytes": 200000
+        },
+        "request_sha256": "321efab9b11ac9c709942bb20122259bc983a18dfd79f4fef95ac2fae558f073",
+        "warnings": [
+          "模型结论不等于漏洞利用验证；行号与引用校验不证明漏洞判断正确。"
+        ],
+        "reviews": [],
+        "addition_count": 0,
+        "finding_origins": [],
+        "duplicates_merged": 0,
+        "cost": {
+          "attempt_count": 1,
+          "unknown_cost_attempts": 0,
+          "known_lower_usd": 9.9618e-05,
+          "known_upper_usd": 0.000199236,
+          "total_cost_known": true,
+          "cost_kind": "estimate_range_not_invoice",
+          "price_snapshot_date": "2026-12-04",
+          "price_source": "https://api-docs.deepseek.com/quick_start/pricing/"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "sample_count": 1,
+    "success": 1,
+    "error": 0,
+    "findings": 0,
+    "by_method": {
+      "collaborative": {
+        "total": 1,
+        "success": 1,
+        "error": 0,
+        "findings": 0
+      }
+    }
+  },
+  "metadata": {
+    "round": 1,
+    "plan_sha256": "30c1d5390697f26d63786be141d4d072a2ddbb60872fa92c6c628faa2d0f966f"
+  }
+}

@@ -18,15 +18,15 @@ python -m http.server 8765 --bind 127.0.0.1 --directory presentation
 | 放映与翻页 | 聚焦幻灯片，按 **F** 全屏，**← / →** 退回或前进，**Esc** 退出全屏。进入页面即显示第一步，按 → 或点正文空白处继续，按 ← 回退。所有翻页均为手动操作。 |
 | 打开讲者视图 | 在主窗口按 **S**，允许本地站点弹窗。备注窗包含当前画面、下一步预览、中文讲稿和计时器。点击讲者视图的计时区域可从零重新计时。 |
 | 双屏放映 | 将系统显示设为“扩展”。主窗口拖到投影屏，讲者窗口留在电脑上。两个窗口均可翻页；将主窗口置于全屏后再开始。 |
-| 现场演示 | 转到 [P14](http://127.0.0.1:8765/#/13)。点击四个入口之一，在新标签页查看实际记录。**Ctrl+W** 关闭演示标签页后继续讲解。若平台不可用，在 P14 按 **B** 切换为本地截图入口，再按 **B** 恢复。 |
+| 现场演示 | 转到 [P14](http://127.0.0.1:8765/#/13)。点击四个入口之一，在新标签页查看实际记录。**Ctrl+W** 关闭演示标签页后继续讲解。若平台不可用，在 P14 按 **B** 切换为本地课件和截图，再按 **B** 恢复。 |
 
 ### 讲解时如何控制画面
 
 - P03 从左到右推进研究路线。P04 各模块始终可见，先看 Web 平台、输入与检测方法，再强调统一结果与两个后续分支。
-- P05 环的面积表示总量，深红和灰蓝分别表示开发集与测试集。版本和数量随环形图同步切换，仅使用两个版本的实际值。
+- P05 环的面积表示总量，深红和灰蓝分别表示开发集与测试集。版本和数量随环形图同步切换，从历史 v1 切换到当前 v3。
 - P06 依次查看三类漏洞，沿箭头从上向下读，右侧对应每次操作后的程序状态。
 - P08 第一步展示协同审计流程，第二步在同一区域切换为 15 次成功审计的桑基图。流带宽度与条数成正比，排除项单独列出。
-- P10 依次展示综合性能、误报率和混淆矩阵。雷达图四个维度均按 0–100% 绘制，特异度为 1 减误报率。独立 LLM 的实线与协同审计的虚线坐标重合。误报率图的纵轴是 0–8%，每种方法的阴性分母均为 30。热力图按真实标签分行、预测分列，深浅表示计数，四种方法使用相同色阶。
+- P10 依次展示综合性能、误报率和混淆矩阵。雷达图四个维度均按 0–100% 绘制，特异度为 1 减误报率。独立 LLM 的实线与协同审计的虚线坐标重合。误报率图的纵轴是 0–8%，每种方法的阴性分母均为 32。热力图按真实标签分行、预测分列，深浅表示计数，四种方法使用相同色阶。
 - P11 每推进一次保留上一步的结果。先比较两组 F1，再依次展示累计耗时、估算费用和执行成功率。行内横条从零开始，百分比以 100% 为满刻度，耗时和费用分别按该行两者中的较大值定标。
 - P13 先看编译、安全测试和功能回归的通过数。逐行切换案例时，下方修复前后的操作顺序同步变化。
 
@@ -44,10 +44,10 @@ docker compose -f docker/compose.yml up -d
 
 | 入口 | 展示内容 |
 | --- | --- |
-| [合约审计](http://127.0.0.1:8000/#/audit?task=783a2aee-8bad-4ac2-886a-bb756be7af55) | 已完成的 UncheckedPayout 上传任务，查看源码、一个协同发现和复核依据。 |
-| [实验结果](http://127.0.0.1:8000/#/experiments?run=extension-test-v1) | 四种方法的冻结结果，可切换分母、检索错误记录、查看协同复核。 |
-| [AI 辅助修复](http://127.0.0.1:8000/#/repair?job=9f22768d-7888-4167-a369-95e700c1f790) | 同一来源任务的候选、Diff、编译与 Foundry 记录；左栏可切换三个归档教学案例。 |
-| [漏洞案例](http://127.0.0.1:8000/#/manual-repair?case=reentrancy) | 重入教学案例的人工修复对照、代码差异与历史断言。 |
+| [合约审计](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/audit?task=783a2aee-8bad-4ac2-886a-bb756be7af55) | 已完成的 UncheckedPayout 上传任务，查看源码、一个协同发现和复核依据。 |
+| [实验结果](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/experiments?run=extension-v2) | 四种方法的冻结结果，可切换分母、检索错误记录、查看协同复核。 |
+| [AI 辅助修复](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/repair?job=9f22768d-7888-4167-a369-95e700c1f790) | 同一来源任务的候选、Diff、编译与 Foundry 记录；左栏可切换三个归档教学案例。 |
+| [漏洞案例](http://127.0.0.1:8000/index.html?project=smartcontract-audit#/manual-repair?case=reentrancy) | 重入教学案例的人工修复对照、代码差异与历史断言。 |
 
 默认任务 ID 对应汇报电脑上的本地运行记录。换到没有这些任务的机器时，将配置中的 `auditTask` 与 `repairJob` 置为空字符串，入口会分别打开审计首页和仓库自带的重入修复记录。P13 的三例统计来自批量归档 `ai-repair-v2`。P14 默认展示另一次保存的 Web 任务，耗时与用量应按各自记录读取。
 
@@ -74,12 +74,12 @@ docker compose -f docker/compose.yml up -d
 
 ## 数据与材料
 
-离线包中的 [charts/records](charts/records/) 保留两版数据集划分、Extension 指标与开销、逐样本预测和修复结果表。`reviews.csv` 从 16 条协同记录中逐条提取，失败任务的计数留空。图表直接读取本地 `experiment-data.js`。只有重新导出数据时才需要完整项目仓库。SOLBIT 实时入口需要另行启动本机 Web 服务。
+离线包中的 [charts/records](charts/records/) 保留历史及当前数据集划分、v3 增量复评指标与开销、逐样本预测和修复结果表。`reviews.csv` 从 16 条协同记录中逐条提取，失败任务的计数留空。图表直接读取本地 `experiment-data.js`。只有重新导出数据时才需要完整项目仓库。SOLBIT 实时入口需要另行启动本机 Web 服务。
 
-- 课件依据项目提交 `93882ca` 的实验归档制作。数据集保留 24 份开发、16 份测试，共 25 个家族；标签的证据状态随原清单保留。[数据集说明](../datasets/README.md)
-- P10 按 `metrics.csv` 的 `view=common, category=all` 绘图并列出混淆计数。P11 使用 `resources.csv` 全部测试尝试的端到端耗时、输出 Token 和估算费用。本轮两种模型方法各尝试 16 次。独立模型与协同方法的估价分别为 0.03280938–0.06561876 和 0.02578760–0.05157521 美元。图中采用费用上界，降幅按未舍入数值计算。[实验分析](../experiments/results/extension-test-v1/analysis.md) · [准确性](../experiments/results/extension-test-v1/metrics.csv) · [开销](../experiments/results/extension-test-v1/resources.csv)
+- P05 展示 v3 的 40 份合约、26 个家族和 24/16 的开发与测试划分。P09 说明 60 条历史记录与 4 条新增记录的来源。公共标签仍待人工复核。[数据集说明](../datasets/README.md)
+- P10 按共同成功的 15 份合约、45 个组合绘图。P11 用全部 16 份合约比较成功率、累计耗时和估算费用，两种模型方法都成功 15 份。耗时和费用来自两批记录，图中使用估算上界。[复评分析](../experiments/results/extension-v2/analysis.md)
 - P06 按教学合约的执行顺序展示状态变化。P13 读取实际候选的编译、复查及 Foundry 记录，依据真实 Diff 对比余额扣减和转账的先后顺序。[三例汇总](../experiments/results/ai-repair-v2/comparison.csv) · [原始差异](../experiments/results/ai-repair-v2/reentrancy/changes.diff)
-- 封面、结束页与校徽取自深圳大学答辩模板。P14 的 SOLBIT 标识来自项目前端，四张备用截图来自实际运行的工作台。
+- 封面、结束页与校徽取自深圳大学答辩模板。P14 的 SOLBIT 标识来自项目前端，三个工作台入口使用归档截图。实验结果的备用入口打开新版 P10。
 
 ## 目录与复查
 
@@ -89,8 +89,8 @@ docker compose -f docker/compose.yml up -d
 | [css/deck.css](css/deck.css) | 1280 × 720 的 16:9 版式，按屏幕等比缩放。 |
 | [js/deck.js](js/deck.js)、[js/config.js](js/config.js) | 放映配置、讲者插件、Web 跳转及演示任务。 |
 | [charts](charts/) | 在仓库根目录运行 `python presentation/charts/build.py` 从各阶段归档的 CSV 与 JSON 更新 `experiment-data.js`，供表格、图表和讲稿离线读取。 |
-| [assets/template](assets/template/)、[assets/web](assets/web/) | 参考模板的实际素材及四张离线网页截图。 |
+| [assets/template](assets/template/)、[assets/web](assets/web/) | 参考模板素材及工作台归档截图。 |
 | [vendor/reveal](vendor/reveal/) | Reveal.js 5.2.1 核心与官方 notes 插件，附 [MIT 许可](vendor/reveal/LICENSE)。 |
-| [课堂汇报 PDF](pdf/N3-课堂汇报.pdf)、[审查版 PDF](pdf/N3-审查版-含逐页讲稿.pdf) | 课堂版共 16 页。审查版第 1 至 16 页为放映画面，第 17 至 24 页为讲稿与操作提示，第 25 至 34 页展示数据集、时序图、告警流向、性能、开销及修复案例的其他画面。 |
+| [课堂汇报 PDF](pdf/N3-课堂汇报.pdf)、[审查版 PDF](pdf/N3-审查版-含逐页讲稿.pdf) | 历史归档，检测数据为 Extension v1。当前现场请使用 HTML 版本。 |
 
 浏览器验收采用 Edge 的 1280 × 720 视口和两个独立浏览器窗口，覆盖 16 页排版、离线图片、讲稿、S 键、双向同步、当前与下一步预览、计时和 F 键全屏。四个 Web 入口在新标签页打开并保留放映位置。物理投影的亮度、双屏摆放与两位成员的实际语速需在教室彩排时确认。

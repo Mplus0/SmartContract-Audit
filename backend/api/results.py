@@ -38,6 +38,10 @@ def details(run_id: str):
     limitations = ['公开小样本，标签待人工复核，不能证明普遍检测能力。']
     if any(r['error'] or r['missing'] for r in evaluation['resources']):
         limitations.append('本轮有失败或缺失记录。共同成功口径取各方法的交集，失败样本从准确性指标中排除。')
+    provenance = manifest.get('provenance')
+    if provenance and 'reused_ids' in provenance:
+        limitations.append(f"增量复评复用 {len(provenance['reused_ids'])} 份历史样本，"
+                           f"新增 {len(provenance['new_ids'])} 份。耗时和费用包含两批记录。")
     if run_id == 'baseline-test-v1':
         limitations.append('上次中断可能产生未记录的模型费用，已保存费用区间不包含该未知部分。')
     return {'id': run_id, 'evaluation': evaluation,

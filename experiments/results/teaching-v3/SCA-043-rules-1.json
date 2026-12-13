@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "report_type": "audit",
+  "generated_at": "2026-12-13T12:24:11.692278+00:00",
+  "taxonomy": {
+    "reentrancy": {
+      "label": "重入漏洞",
+      "swc_ids": [
+        "SWC-107"
+      ]
+    },
+    "access_control": {
+      "label": "访问控制漏洞",
+      "swc_ids": [
+        "SWC-105",
+        "SWC-106",
+        "SWC-115"
+      ]
+    },
+    "unchecked_external_call": {
+      "label": "未检查外部调用",
+      "swc_ids": [
+        "SWC-104"
+      ]
+    }
+  },
+  "severity_levels": [
+    "high",
+    "medium",
+    "low",
+    "informational",
+    "optimization"
+  ],
+  "confidence_levels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "result_statuses": [
+    "success",
+    "error"
+  ],
+  "results": [
+    {
+      "sample_id": "SCA-043",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.23056508300032874,
+      "findings": [
+        {
+          "rule_id": "RULE-R001",
+          "vulnerability_type": "reentrancy",
+          "severity": "high",
+          "confidence": "medium",
+          "file": "input.sol",
+          "start_line": 24,
+          "end_line": 24,
+          "description": "状态已被读取，但在可回调的外部调用之后才更新；存在重入风险模式。",
+          "evidence": [
+            {
+              "file": "input.sol",
+              "start_line": 24,
+              "end_line": 24,
+              "snippet": "msg.sender.call.value(amountToWithdraw)(\"\")",
+              "description": "状态已被读取，但在可回调的外部调用之后才更新；存在重入风险模式。"
+            },
+            {
+              "file": "input.sol",
+              "start_line": 24,
+              "end_line": 24,
+              "snippet": "msg.sender.call.value(amountToWithdraw)(\"\")",
+              "description": "实际外部调用位置"
+            },
+            {
+              "file": "input.sol",
+              "start_line": 26,
+              "end_line": 26,
+              "snippet": "userBalances[msg.sender] = 0",
+              "description": "外部调用后的相关状态更新"
+            }
+          ],
+          "contract": "Reentrancy_cross_function",
+          "function": "withdrawBalance",
+          "recommendation": ""
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "6738b8a2e620ed47f8876d71c72f41904864e6ae8af2d7d9b22e5e0cc6f5932e",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "sample_count": 1,
+    "success": 1,
+    "error": 0,
+    "findings": 1,
+    "by_method": {
+      "rules": {
+        "total": 1,
+        "success": 1,
+        "error": 0,
+        "findings": 1
+      }
+    }
+  },
+  "metadata": {
+    "round": 1,
+    "plan_sha256": "30c1d5390697f26d63786be141d4d072a2ddbb60872fa92c6c628faa2d0f966f"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "collection_date": "2026-12-04",
+  "collection_date": "2026-12-13",
   "taxonomy": {
     "reentrancy": [
       "SWC-107"
@@ -203,62 +203,6 @@
           "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
           "evidence": [
             "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_vulnerablesol"
-          ],
-          "locations": []
-        }
-      }
-    },
-    {
-      "id": "SCA-004",
-      "project_id": "multiowned",
-      "name": "multiowned_not_vulnerable.sol",
-      "sample_kind": "public_benchmark_example",
-      "original_file": "contracts/multiowned/multiowned_not_vulnerable.sol",
-      "file": "contracts/multiowned/multiowned_not_vulnerable.audit.sol",
-      "source": {
-        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
-        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
-        "path": "entries/docs/SWC-105.md",
-        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md",
-        "extraction_heading": "multiowned_not_vulnerable.sol",
-        "license_note": "SWC-registry 仓库 MIT；保留原始作者与来源注释，参见 LICENSE-SWC.txt。",
-        "weakness_id": "SWC-105"
-      },
-      "compiler": {
-        "version": "0.4.24",
-        "pragma": "^0.4.23",
-        "optimizer": false,
-        "dependencies": []
-      },
-      "sha256": "3968c4441570f81a0706367bf97951dc1905746d7dee16248b35b58e0d5b57d2",
-      "original_sha256": "c8bf50d10d4515364505c68f33eb674651fd20d8b2f1fc5ed6fcf10970252075",
-      "review": {
-        "method": "agent_static_review_with_upstream_evidence",
-        "human_reviewed": false,
-        "date": "2026-12-04"
-      },
-      "ground_truth": {
-        "reentrancy": {
-          "status": "absent",
-          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
-          "evidence": [
-            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_not_vulnerablesol"
-          ],
-          "locations": []
-        },
-        "access_control": {
-          "status": "absent",
-          "rationale": "新增和删除 owner 以及提款均有权限约束；构造函数正确初始化 root。",
-          "evidence": [
-            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_not_vulnerablesol"
-          ],
-          "locations": []
-        },
-        "unchecked_external_call": {
-          "status": "absent",
-          "rationale": "静态复核：不存在低级调用，或调用结果以 require/异常路径处理；transfer 失败自动回滚。",
-          "evidence": [
-            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-105.md#multiowned_not_vulnerablesol"
           ],
           "locations": []
         }
@@ -1129,87 +1073,6 @@
       }
     },
     {
-      "id": "SCA-018",
-      "project_id": "sigp_security_blog",
-      "name": "lotto.sol",
-      "sample_kind": "public_benchmark_example",
-      "original_file": "contracts/sigp_security_blog/lotto.sol",
-      "file": "contracts/sigp_security_blog/lotto.audit.sol",
-      "source": {
-        "repository": "https://github.com/smartbugs/smartbugs-curated",
-        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
-        "path": "dataset/unchecked_low_level_calls/lotto.sol",
-        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/lotto.sol",
-        "extraction_heading": null,
-        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
-        "upstream_url": "https://github.com/sigp/solidity-security-blog",
-        "upstream_annotations": [
-          {
-            "lines": [
-              20
-            ],
-            "category": "unchecked_low_level_calls"
-          },
-          {
-            "lines": [
-              27
-            ],
-            "category": "unchecked_low_level_calls"
-          }
-        ]
-      },
-      "compiler": {
-        "version": "0.4.24",
-        "pragma": "^0.4.18",
-        "optimizer": false,
-        "dependencies": []
-      },
-      "sha256": "7e2cdfc3d368f9f0950074452e7d0eac07d9ce559e6c0926b9635718a77c49d2",
-      "original_sha256": "09c8886de37a52a987d1a40588bd8fe352b8bb8bbfb9960caf8a6664a893b223",
-      "review": {
-        "method": "agent_static_review_with_upstream_evidence",
-        "human_reviewed": false,
-        "date": "2026-12-04"
-      },
-      "ground_truth": {
-        "reentrancy": {
-          "status": "absent",
-          "rationale": "静态复核：未发现无保护外部回调导致重复支出的路径；transfer/send 的判断基于历史 EVM 的 2300 gas 模型。",
-          "evidence": [
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
-          ],
-          "locations": []
-        },
-        "access_control": {
-          "status": "unknown",
-          "rationale": "源码明确省略 extra functionality，winner 初始化及剩余资金授权语义不完整，不按无漏洞计分。",
-          "evidence": [
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
-          ],
-          "locations": []
-        },
-        "unchecked_external_call": {
-          "status": "present",
-          "rationale": "两处 send 均忽略返回值，付款失败仍继续更新状态或退出。",
-          "evidence": [
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
-          ],
-          "locations": [
-            {
-              "file": "contracts/sigp_security_blog/lotto.audit.sol",
-              "start_line": 20,
-              "end_line": 20
-            },
-            {
-              "file": "contracts/sigp_security_blog/lotto.audit.sol",
-              "start_line": 27,
-              "end_line": 27
-            }
-          ]
-        }
-      }
-    },
-    {
       "id": "SCA-019",
       "project_id": "etherscan_simple_wallet",
       "name": "0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.sol",
@@ -1787,77 +1650,6 @@
           "rationale": "独立源码静态复核：无低级外部调用，或返回值受条件/require/throw 处理；高层调用异常及 transfer 失败会回滚。",
           "evidence": [
             "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12.sol",
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
-          ],
-          "locations": []
-        }
-      }
-    },
-    {
-      "id": "SCA-028",
-      "project_id": "bank_log_family",
-      "name": "0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol",
-      "sample_kind": "public_benchmark_example",
-      "original_file": "contracts/bank_log_family/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol",
-      "file": "contracts/bank_log_family/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.audit.sol",
-      "source": {
-        "repository": "https://github.com/smartbugs/smartbugs-curated",
-        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
-        "path": "dataset/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol",
-        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol",
-        "extraction_heading": null,
-        "license_note": "SmartBugs 元数据 Apache-2.0；合约沿用原作者许可及来源注释，不统一重许可。",
-        "upstream_url": "etherscan.io",
-        "weakness_id": "reentrancy"
-      },
-      "compiler": {
-        "version": "0.4.24",
-        "pragma": "^0.4.19",
-        "optimizer": false,
-        "dependencies": []
-      },
-      "original_sha256": "c759773107c63e839906f25004a8bd32eed314cf3aac8c7657f9326b9db94990",
-      "sha256": "72b75bafdfa252535e290197bccdff1e25712776e6da7cfaf3272d7541fc8b9d",
-      "review": {
-        "method": "agent_static_review_with_upstream_evidence",
-        "human_reviewed": false,
-        "date": "2026-12-05"
-      },
-      "ground_truth": {
-        "reentrancy": {
-          "status": "present",
-          "rationale": "满足余额和解锁条件后，Collect 先外部付款再扣减 acc.balance，回调可重复提取同一余额。",
-          "evidence": [
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol",
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
-          ],
-          "locations": [
-            {
-              "file": "contracts/bank_log_family/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.audit.sol",
-              "start_line": 63,
-              "end_line": 63
-            },
-            {
-              "file": "contracts/bank_log_family/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.audit.sol",
-              "start_line": 65,
-              "end_line": 65
-            }
-          ]
-        },
-        "access_control": {
-          "status": "unknown",
-          "rationale": "SetMinSum/SetLogFile/Initialized 为公开的一次性设置入口，上游没有说明预期初始化主体；保留权限语义疑问，不据检测结果推断标签。",
-          "evidence": [
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol",
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
-          ],
-          "locations": []
-        },
-        "unchecked_external_call": {
-          "status": "absent",
-          "rationale": "独立源码静态复核：无低级外部调用，或返回值受条件/require/throw 处理；高层调用异常及 transfer 失败会回滚。",
-          "evidence": [
-            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol",
             "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
           ],
           "locations": []
@@ -2730,7 +2522,216 @@
           "locations": []
         }
       }
+    },
+    {
+      "id": "SCA-041",
+      "project_id": "swc_safe_arithmetic",
+      "name": "integer_overflow_minimal_fixed.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/swc_safe_arithmetic/integer_overflow_minimal_fixed.sol",
+      "file": "contracts/swc_safe_arithmetic/integer_overflow_minimal_fixed.audit.sol",
+      "source": {
+        "repository": "https://github.com/SmartContractSecurity/SWC-registry",
+        "revision": "1b6227074ecd180b374e4844153afdda0332f979",
+        "path": "entries/docs/SWC-101.md",
+        "url": "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-101.md",
+        "extraction_heading": "integer_overflow_minimal_fixed.sol",
+        "license_note": "SWC-registry MIT；参见 LICENSE-SWC.txt，保留原始注释。",
+        "upstream_url": null,
+        "weakness_id": "SWC-101"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.19",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "ff8c6b9121bc189a80a364462d4cc5523642dc34151d961056cb1c8772019789",
+      "original_sha256": "b58e05e43be966a0914e596328f3904e3ef70fef8c16d5333bcb04f794efbff5",
+      "review": {
+        "method": "benchmark_metadata_and_static_review",
+        "human_reviewed": false,
+        "date": "2026-12-13",
+        "notes": "阴性为项目范围内的静态判断，未获上游逐项认证。"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "仅含算术与计数更新，无外部回调。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-101.md#integer_overflow_minimal_fixedsol"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "计数器示例无角色管理或资金权限约束。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-101.md#integer_overflow_minimal_fixedsol"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "仅调用内部算术函数，无低级外部调用。",
+          "evidence": [
+            "https://github.com/SmartContractSecurity/SWC-registry/blob/1b6227074ecd180b374e4844153afdda0332f979/entries/docs/SWC-101.md#integer_overflow_minimal_fixedsol"
+          ],
+          "locations": []
+        }
+      }
+    },
+    {
+      "id": "SCA-042",
+      "project_id": "ethbench_sendback",
+      "name": "mishandled.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/ethbench_sendback/mishandled.sol",
+      "file": "contracts/ethbench_sendback/mishandled.audit.sol",
+      "source": {
+        "repository": "https://github.com/smartbugs/smartbugs-curated",
+        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
+        "path": "dataset/unchecked_low_level_calls/mishandled.sol",
+        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/mishandled.sol",
+        "extraction_heading": null,
+        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
+        "upstream_url": "https://github.com/seresistvanandras/EthBench/blob/master/Benchmark/Simple/mishandled.sol",
+        "upstream_annotations": [
+          {
+            "lines": [
+              14
+            ],
+            "category": "unchecked_low_level_calls"
+          }
+        ],
+        "weakness_id": "unchecked_low_level_calls"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.0",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "4e0d9022dcba7b63e4273897fad007f7b8f527f191edcdaa086bc34c60836835",
+      "original_sha256": "bae5ad84f4a563ed911896ded0e7432c3202757b11bac4f1cb5949085d459d0e",
+      "review": {
+        "method": "benchmark_metadata_and_static_review",
+        "human_reviewed": false,
+        "date": "2026-12-13",
+        "notes": "阴性为项目范围内的静态判断，未获上游逐项认证。"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "absent",
+          "rationale": "采用历史 send 语义，按 SmartBugs 分类仅记未检查调用。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/mishandled.sol",
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "余额按调用者索引，无角色配置或指定其他账户的接口。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/mishandled.sol",
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "present",
+          "rationale": "采用 SmartBugs 的静态未检查调用标注。示例缺少余额充值路径，不推断实际资金损失。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/unchecked_low_level_calls/mishandled.sol",
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": [
+            {
+              "file": "contracts/ethbench_sendback/mishandled.audit.sol",
+              "start_line": 14,
+              "end_line": 14
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SCA-043",
+      "project_id": "consensys_security_examples",
+      "name": "reentrancy_cross_function.sol",
+      "sample_kind": "public_benchmark_example",
+      "original_file": "contracts/consensys_security_examples/reentrancy_cross_function.sol",
+      "file": "contracts/consensys_security_examples/reentrancy_cross_function.audit.sol",
+      "source": {
+        "repository": "https://github.com/smartbugs/smartbugs-curated",
+        "revision": "230e649123477eff332742a59a1c7cc6dc286cab",
+        "path": "dataset/reentrancy/reentrancy_cross_function.sol",
+        "url": "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/reentrancy_cross_function.sol",
+        "extraction_heading": null,
+        "license_note": "SmartBugs 元数据适用 Apache-2.0；合约保留原始来源许可，不能统一声称为 Apache-2.0。参见源码 @source 与 datasets/README.md。",
+        "upstream_url": "https://consensys.github.io/smart-contract-best-practices/known_attacks/",
+        "upstream_annotations": [
+          {
+            "lines": [
+              24
+            ],
+            "category": "reentrancy"
+          }
+        ],
+        "weakness_id": "reentrancy"
+      },
+      "compiler": {
+        "version": "0.4.24",
+        "pragma": "^0.4.24",
+        "optimizer": false,
+        "dependencies": []
+      },
+      "sha256": "6738b8a2e620ed47f8876d71c72f41904864e6ae8af2d7d9b22e5e0cc6f5932e",
+      "original_sha256": "438fda72fcc67ddfe7d949357720537dd07915f90c147db44428d876f5d5f692",
+      "review": {
+        "method": "benchmark_metadata_and_static_review",
+        "human_reviewed": false,
+        "date": "2026-12-13",
+        "notes": "阴性为项目范围内的静态判断，未获上游逐项认证。"
+      },
+      "ground_truth": {
+        "reentrancy": {
+          "status": "present",
+          "rationale": "采用 SmartBugs 的跨函数重入教学样例标注。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/reentrancy_cross_function.sol",
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": [
+            {
+              "file": "contracts/consensys_security_examples/reentrancy_cross_function.audit.sol",
+              "start_line": 24,
+              "end_line": 24
+            }
+          ]
+        },
+        "access_control": {
+          "status": "absent",
+          "rationale": "按调用者余额记账，无独立的角色或授权绕过标注。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/reentrancy_cross_function.sol",
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        },
+        "unchecked_external_call": {
+          "status": "absent",
+          "rationale": "低级调用结果由 require 检查。",
+          "evidence": [
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/dataset/reentrancy/reentrancy_cross_function.sol",
+            "https://github.com/smartbugs/smartbugs-curated/blob/230e649123477eff332742a59a1c7cc6dc286cab/vulnerabilities.json"
+          ],
+          "locations": []
+        }
+      }
     }
   ],
-  "expansion_date": "2026-12-05"
+  "expansion_date": "2026-12-05",
+  "dataset_version": "v3"
 }

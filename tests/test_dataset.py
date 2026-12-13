@@ -13,10 +13,11 @@ class DatasetTests(unittest.TestCase):
     def test_expansion_preserves_original_samples_and_splits(self):
         frozen = DATASET_DIR.parent / "experiments/results/baseline-test-v1"
         old = json.loads((frozen / "labels.snapshot.json").read_text(encoding="utf-8"))
-        current = json.loads((DATASET_DIR / "labels.json").read_text(encoding="utf-8"))
+        v2 = frozen.parent / "baseline-test-v2"
+        current = json.loads((v2 / "labels.snapshot.json").read_text(encoding="utf-8"))
         self.assertEqual(current["samples"][:20], old["samples"])
         old_splits = json.loads((frozen / "splits.snapshot.json").read_text(encoding="utf-8"))
-        splits = json.loads((DATASET_DIR / "splits.json").read_text(encoding="utf-8"))
+        splits = json.loads((v2 / "splits.snapshot.json").read_text(encoding="utf-8"))
         self.assertEqual(len(current["samples"]), 40)
         for name, count in (("development", 24), ("test", 16)):
             self.assertEqual(len(splits[name]), count)
@@ -86,9 +87,27 @@ class DatasetTests(unittest.TestCase):
         self.assertIn("阳性标签缺少位置", "\n".join(validate_dataset(self.root)))
 
     def test_unknown_is_preserved_instead_of_coerced_to_negative(self):
-        samples = load_dataset(self.root)
-        lotto = next(s for s in samples if s["name"] == "lotto.sol")
-        self.assertEqual(lotto["ground_truth"]["access_control"]["status"], "unknown")
+        self.manifest["samples"][0]["ground_truth"]["access_control"]["status"] = "unknown"
+        self.save()
+        self.assertEqual(load_dataset(self.root)[0]["ground_truth"]["access_control"]["status"], "unknown")
+
+    def test_v3_keeps_unaffected_records_and_split_membership(self):
+        frozen = DATASET_DIR.parent / "experiments/results/baseline-test-v2"
+        previous = json.loads((frozen / "labels.snapshot.json").read_bytes())["samples"]
+        old_split = json.loads((frozen / "splits.snapshot.json").read_bytes())
+        changes = self.splits["replacements"]
+        current = {s["id"]: s for s in load_dataset(self.root)}
+        for sample in previous:
+            if sample["id"] not in changes:
+                self.assertEqual(current[sample["id"]], sample)
+        for group in ("development", "test"):
+            self.assertCountEqual(self.splits[group], [changes.get(i, i) for i in old_split[group]])
+            for category in self.manifest["taxonomy"]:
+                positives = lambda rows: sum(s["ground_truth"][category]["status"] == "present" for s in rows)
+                self.assertEqual(positives(load_dataset(self.root, group)),
+                                 positives(s for s in previous if s["id"] in old_split[group]))
+        for sid in changes.values():
+            self.assertNotIn("unknown", [v["status"] for v in current[sid]["ground_truth"].values()])
 
     def test_paths_cannot_escape_dataset(self):
         self.manifest["samples"][0]["file"] = "../outside.sol"

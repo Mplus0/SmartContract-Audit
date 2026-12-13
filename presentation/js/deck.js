@@ -25,7 +25,7 @@ for (const slide of slides) {
 const { webBase, auditTask, repairJob } = window.presentationConfig;
 const routes = {
   audit: auditTask ? '/audit?task=' + encodeURIComponent(auditTask) : '/audit',
-  results: '/experiments?run=extension-test-v1',
+  results: '/experiments?run=extension-v2',
   repair: repairJob ? '/repair?job=' + encodeURIComponent(repairJob) : '/repair?case=reentrancy',
   cases: '/manual-repair?case=reentrancy',
 };
@@ -34,8 +34,10 @@ function setDemoMode(backup) {
   demo.classList.toggle('backup', backup);
   for (const link of demo.querySelectorAll('a')) {
     const key = link.dataset.demo;
-    link.href = backup ? 'assets/web/' + key + '.png' : webBase.replace(/\/+$/, '') + '/#' + routes[key];
-    link.textContent = link.textContent.replace('（截图）', '') + (backup ? '（截图）' : '');
+    link.href = backup
+      ? (key === 'results' ? 'index.html#/9' : 'assets/web/' + key + '.png')
+      : webBase.replace(/\/+$/, '') + '/index.html?project=smartcontract-audit#' + routes[key];
+    link.textContent = link.textContent.replace(/（(?:截图|课件)）$/, '') + (backup ? (key === 'results' ? '（课件）' : '（截图）') : '');
   }
 }
 setDemoMode(false);
@@ -57,14 +59,14 @@ function prepareSplit() {
     ['.split-values p:first-of-type strong','dev'],['.split-values p:last-of-type strong','test']]) {
     const node = $(selector);
     node.classList.add('split-number');
-    node.innerHTML = [data.v1,data.v2].map((v,i) =>
-      `<span>${key === 'version' ? 'Baseline v' + (i+1) : v[key]}</span>`).join('');
+    node.innerHTML = [data.v1,data.v3].map((v,i) =>
+      `<span>${key === 'version' ? 'Baseline v' + (i ? 3 : 1) : v[key]}</span>`).join('');
   }
 }
 prepareSplit();
 function showSplit(step) {
-  const group = step ? data.v2 : data.v1;
-  $('.donut svg').style.transform = 'scale(' + Math.sqrt(group.total / data.v2.total) + ')';
+  const group = step ? data.v3 : data.v1;
+  $('.donut svg').style.transform = 'scale(' + Math.sqrt(group.total / data.v3.total) + ')';
   const circles = all('.donut circle');
   ['dev','test'].forEach((key, i) => {
     const rate = group[key] * 100 / group.total;
@@ -200,7 +202,7 @@ function buildComparison() {
     ['F1','独立 LLM', m=>m.rates[2], '持平'],
     ['累计耗时（秒）','独立 LLM', m=>m.time, '−' + data.timeSaved.toFixed(2) + '%'],
     ['估算费用（美元）','独立 LLM', m=>m.usd, '−' + data.costSaved.toFixed(2) + '%'],
-    ['执行成功率','独立 LLM', m=>m.successRate, '+' + data.successGain.toFixed(2) + ' 个百分点'],
+    ['执行成功率','独立 LLM', m=>m.successRate, '持平'],
   ];
   $('.cumulative tbody').innerHTML = comparisons.map(([label,name,read,delta],i)=>{
     const pair = [read(i===0 ? data.slither : data.llm),read(data.collaborative)];

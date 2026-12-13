@@ -10,6 +10,7 @@ from unittest.mock import patch
 from backend.config import LLMConfig
 from backend.detectors.base import BaseDetector
 from experiments.run import main
+from experiments.collaborative import compare
 
 
 class LocalFixture(BaseDetector):
@@ -40,7 +41,15 @@ class ExperimentTests(unittest.TestCase):
             common = [r for r in report['metrics'] if r['view'] == 'common']
             self.assertTrue(all(r['evaluated'] == 0 and r['f1'] is None for r in common))
             available = [r for r in report['metrics'] if r['view'] == 'available' and r['category'] == 'all']
-            self.assertTrue(all(r['evaluated'] == (0 if r['method'] == 'llm' else 47) for r in available))
+            self.assertTrue(all(r['evaluated'] == (0 if r['method'] == 'llm' else 48) for r in available))
+
+            # 用临时基线验证新版数据的协同入口，不调用模型或写入历史实验。
+            target = Path(directory) / 'extension'
+            with patch('experiments.run.plot_evaluation'):
+                compare(target, LocalFixture('collaborative'), LLMConfig(), None, base=output)
+            manifest = json.loads((target / 'manifest.json').read_bytes())
+            self.assertEqual(manifest['baseline_run'], output.name)
+            self.assertIn('SCA-042', {sample['id'] for sample in manifest['samples']})
 
 
 if __name__ == '__main__':

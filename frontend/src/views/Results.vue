@@ -127,6 +127,7 @@ let sourceGeneration = 0
 let reviewGeneration = 0
 
 function runShortLabel(id: string) {
+  if (id === 'extension-v2') return 'Extension v2'
   if (id === 'extension-test-v1') return 'Extension'
   if (id === 'baseline-test-v2') return 'Baseline v2'
   if (id === 'baseline-test-v1') return 'Baseline v1'
@@ -364,6 +365,9 @@ onMounted(async () => {
               <span>{{ runShortLabel(r.id) }}</span>
             </button>
           </div>
+          <p v-if="run?.id === 'extension-v2'" class="scope-hint">
+            复用 15 份历史样本，补测 1 份。耗时与费用包含两批记录。
+          </p>
         </section>
         <section class="control-section">
           <div class="section-label">漏洞类别</div>

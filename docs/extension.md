@@ -48,7 +48,14 @@ docker compose -f docker/compose.yml exec -T backend python -m experiments.run -
 docker compose -f docker/compose.yml exec -T backend python -m experiments.ai_repair --summarize-only
 ```
 
-离线命令会重写派生统计文件。新增协同实验使用 `python -m experiments.collaborative test --output experiments/results/extension-test-new`，新增修复实验使用 `python -m experiments.ai_repair --output experiments/results/ai-repair-new`，均在后端容器内执行并产生真实 API 调用。协同实验会核对当前实现与 Baseline 快照的匹配情况；不匹配时应重新建立一致的基线实验。
+离线命令会重写派生统计文件。当前 v3 已替换测试样本。需要重新实验时，在后端容器中依次执行以下命令，会产生真实 API 调用。保留原实验目录。
+
+```bash
+python -m experiments.run --output experiments/results/baseline-test-v3
+python -m experiments.collaborative test --baseline experiments/results/baseline-test-v3 --output experiments/results/extension-test-v3
+```
+
+协同入口核对基线快照完整性、输入、标签划分和模型配置。新增修复实验使用 `python -m experiments.ai_repair --output experiments/results/ai-repair-new`，也会产生真实 API 调用。
 
 Web 支持四方法选择、逐样本复核查询、修复候选差异与阶段验证结果。具体入口见 [Web 文档](web.md)和[系统演示指南](presentation.md)。
 

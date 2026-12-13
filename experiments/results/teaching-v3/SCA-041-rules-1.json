@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "report_type": "audit",
+  "generated_at": "2026-12-13T12:24:08.538568+00:00",
+  "taxonomy": {
+    "reentrancy": {
+      "label": "重入漏洞",
+      "swc_ids": [
+        "SWC-107"
+      ]
+    },
+    "access_control": {
+      "label": "访问控制漏洞",
+      "swc_ids": [
+        "SWC-105",
+        "SWC-106",
+        "SWC-115"
+      ]
+    },
+    "unchecked_external_call": {
+      "label": "未检查外部调用",
+      "swc_ids": [
+        "SWC-104"
+      ]
+    }
+  },
+  "severity_levels": [
+    "high",
+    "medium",
+    "low",
+    "informational",
+    "optimization"
+  ],
+  "confidence_levels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "result_statuses": [
+    "success",
+    "error"
+  ],
+  "results": [
+    {
+      "sample_id": "SCA-041",
+      "method": "rules",
+      "status": "success",
+      "elapsed_seconds": 0.22059045900005003,
+      "findings": [],
+      "error": null,
+      "metadata": {
+        "input_sha256": "ff8c6b9121bc189a80a364462d4cc5523642dc34151d961056cb1c8772019789",
+        "rule_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "analysis": "solc_ast_handwritten_rules",
+        "warnings": [
+          "启发式规则：未报告漏洞不代表合约安全；不进行完整路径、别名和可达性证明。"
+        ],
+        "unsupported_features": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "sample_count": 1,
+    "success": 1,
+    "error": 0,
+    "findings": 0,
+    "by_method": {
+      "rules": {
+        "total": 1,
+        "success": 1,
+        "error": 0,
+        "findings": 0
+      }
+    }
+  },
+  "metadata": {
+    "round": 1,
+    "plan_sha256": "30c1d5390697f26d63786be141d4d072a2ddbb60872fa92c6c628faa2d0f966f"
+  }
+}

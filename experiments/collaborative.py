@@ -1,4 +1,4 @@
-"""开发集协议检查；复用 Baseline v2 与冻结测试源码，执行第四种方法。"""
+"""开发集协议检查；复用指定基线与冻结测试源码，执行第四种方法。"""
 from __future__ import annotations
 
 import argparse
@@ -45,33 +45,33 @@ def develop(output, detector):
         save_report(path, build_report([result], {"split": "development", "purpose": "review protocol check"}))
 
 
-def compare(output, detector, config, image_id):
-    baseline = read(BASE / "manifest.json")
-    verify(BASE, baseline)
-    baseline_report = load_report(BASE / "detections.json")
+def compare(output, detector, config, image_id, base=BASE):
+    baseline = read(base / "manifest.json")
+    verify(base, baseline)
+    baseline_report = load_report(base / "detections.json")
     previous = baseline_report["results"]
     expected = {(s["id"], m) for s in baseline["samples"] for m in BASELINE_METHODS}
     if (baseline["split"] != "test" or baseline["llm_configuration"] != config.public() or
-            baseline_report["metadata"]["manifest_sha256"] != sha(BASE / "manifest.json") or
+            baseline_report["metadata"]["manifest_sha256"] != sha(base / "manifest.json") or
             {(r["sample_id"], r["method"]) for r in previous} != expected):
         raise ValueError("Baseline 数据、方法或模型公共配置与复用协议不符")
-    provenance = {name: sha(BASE / name) for name in ("manifest.json", "detections.json")}
+    provenance = {name: sha(base / name) for name in ("manifest.json", "detections.json")}
     if output.exists():
         manifest = read(output / "manifest.json")
         verify(output, manifest, config)
     else:
         if load_dataset(split="test") != baseline["samples"]:
-            raise ValueError("当前测试集合与 Baseline v2 不一致")
+            raise ValueError("当前测试集合与指定基线不一致")
         manifest = freeze(output, "test", config, image_id)
-        manifest.update(methods=list(DETECTION_METHODS), baseline_run=BASE.name,
+        manifest.update(methods=list(DETECTION_METHODS), baseline_run=base.name,
                         baseline_hashes=provenance, collaborative_prompt_sha256=PROMPT_SHA256)
         write_json(output / "manifest.json", manifest)
     if (manifest["baseline_hashes"] != provenance or manifest["samples"] != baseline["samples"] or
             manifest["snapshot_hashes"] != baseline["snapshot_hashes"] or manifest["methods"] != list(DETECTION_METHODS)):
-        raise ValueError("实验快照与 Baseline v2 不一致")
+        raise ValueError("实验快照与指定基线不一致")
     verify(output, manifest, config)
     target = output / "detections.json"
-    metadata = {"manifest_sha256": sha(output / "manifest.json"), "baseline_run": BASE.name,
+    metadata = {"manifest_sha256": sha(output / "manifest.json"), "baseline_run": base.name,
                 "baseline_detections_sha256": provenance["detections.json"]}
     if target.exists():
         saved = load_report(target)
@@ -93,6 +93,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("development", "test"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--baseline", type=Path, default=BASE, help="与当前测试集一致的基线目录")
     parser.add_argument("--image-id")
     args = parser.parse_args()
     config = load_llm_config()
@@ -101,7 +102,7 @@ def main():
         if args.stage == "development":
             develop(args.output or RESULTS / "extension-development-v1", detector)
         else:
-            compare(args.output or RESULTS / "extension-test-v1", detector, config, args.image_id)
+            compare(args.output or RESULTS / "extension-test-v1", detector, config, args.image_id, args.baseline)
     finally:
         detector.close()
 

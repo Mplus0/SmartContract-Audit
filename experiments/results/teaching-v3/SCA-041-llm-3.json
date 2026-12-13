@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "report_type": "audit",
+  "generated_at": "2026-12-13T12:25:15.541516+00:00",
+  "taxonomy": {
+    "reentrancy": {
+      "label": "重入漏洞",
+      "swc_ids": [
+        "SWC-107"
+      ]
+    },
+    "access_control": {
+      "label": "访问控制漏洞",
+      "swc_ids": [
+        "SWC-105",
+        "SWC-106",
+        "SWC-115"
+      ]
+    },
+    "unchecked_external_call": {
+      "label": "未检查外部调用",
+      "swc_ids": [
+        "SWC-104"
+      ]
+    }
+  },
+  "severity_levels": [
+    "high",
+    "medium",
+    "low",
+    "informational",
+    "optimization"
+  ],
+  "confidence_levels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "result_statuses": [
+    "success",
+    "error"
+  ],
+  "results": [
+    {
+      "sample_id": "SCA-041",
+      "method": "llm",
+      "status": "success",
+      "elapsed_seconds": 1.1821436679997532,
+      "findings": [],
+      "error": null,
+      "metadata": {
+        "input_sha256": "ff8c6b9121bc189a80a364462d4cc5523642dc34151d961056cb1c8772019789",
+        "prompt_version": "1.0.0",
+        "prompt_sha256": "459cb80f3e9c55bd5a00def4ad9780e842143c516df599e2700f491a0798af43",
+        "configuration": {
+          "base_url": "https://api.deepseek.com",
+          "model": "deepseek-flash",
+          "thinking": true,
+          "reasoning_effort": "high",
+          "max_tokens": 8192,
+          "timeout": 120.0,
+          "max_attempts": 2,
+          "retry_delay": 1.0,
+          "max_input_bytes": 200000
+        },
+        "attempts": [
+          {
+            "number": 1,
+            "started_at": "2026-12-13T12:25:14.359284+00:00",
+            "estimated_cost": {
+              "lower_usd": 0.000131136,
+              "upper_usd": 0.000262272
+            },
+            "usage": {
+              "completion_tokens": 168,
+              "prompt_tokens": 704,
+              "total_tokens": 872,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": null,
+                "audio_tokens": null,
+                "reasoning_tokens": 161,
+                "rejected_prediction_tokens": null,
+                "text_tokens": null
+              },
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 512,
+                "image_tokens": null,
+                "text_tokens": null
+              },
+              "prompt_cache_hit_tokens": 512,
+              "prompt_cache_miss_tokens": 192
+            },
+            "raw_response": {
+              "id": "1261551b-d540-4947-8d1c-e37358c1c44c",
+              "choices": [
+                {
+                  "finish_reason": "stop",
+                  "index": 0,
+                  "logprobs": null,
+                  "message": {
+                    "content": "{\"findings\":[]}",
+                    "refusal": null,
+                    "role": "assistant",
+                    "annotations": null,
+                    "audio": null,
+                    "function_call": null,
+                    "tool_calls": null,
+                    "reasoning_content": "We need answer JSON only. Need analyze code. Need identify vulnerabilities among three classes. Code: IntegerOverflowMinimal, count uint=1, run public sets count = sub(count,input). sub internal pure requires b<=a, returns a-b. No external calls, no access control? run is public and anyone can change count, but count is just public state variable? Is there an access control vulnerability? It's a public function intended? Name irrelevant. No privileged ownership. No withdrawal. Could report access_control? Public function can arbitrarily modify count, but no evidence it's restricted. The instructions say public not automatically lack permission. No owner. Not a vulnerability. No reentrancy. No unchecked external call. Thus findings empty.\n\nNeed ensure JSON object only findings array. Final."
+                  }
+                }
+              ],
+              "created": 1797164717,
+              "model": "deepseek-flash",
+              "object": "chat.completion",
+              "metadata": null,
+              "moderation": null,
+              "service_tier": null,
+              "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+              "usage": {
+                "completion_tokens": 168,
+                "prompt_tokens": 704,
+                "total_tokens": 872,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": null,
+                  "audio_tokens": null,
+                  "reasoning_tokens": 161,
+                  "rejected_prediction_tokens": null,
+                  "text_tokens": null
+                },
+                "prompt_tokens_details": {
+                  "audio_tokens": null,
+                  "cache_write_tokens": null,
+                  "cached_tokens": 512,
+                  "image_tokens": null,
+                  "text_tokens": null
+                },
+                "prompt_cache_hit_tokens": 512,
+                "prompt_cache_miss_tokens": 192
+              }
+            },
+            "response_id": "1261551b-d540-4947-8d1c-e37358c1c44c",
+            "response_model": "deepseek-flash",
+            "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+            "finish_reason": "stop",
+            "status": "success",
+            "elapsed_seconds": 1.1820783339999252
+          }
+        ],
+        "request_sha256": "d7e7c7afbaa3cc0a8663ef487e8ea055639e5eab78dd90752c5b94f86ffcdca0",
+        "warnings": [
+          "模型结论不等于漏洞利用验证；行号与引用校验不证明漏洞判断正确。"
+        ],
+        "cost": {
+          "attempt_count": 1,
+          "unknown_cost_attempts": 0,
+          "known_lower_usd": 0.000131136,
+          "known_upper_usd": 0.000262272,
+          "total_cost_known": true,
+          "cost_kind": "estimate_range_not_invoice",
+          "price_snapshot_date": "2026-12-04",
+          "price_source": "https://api-docs.deepseek.com/quick_start/pricing/"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "sample_count": 1,
+    "success": 1,
+    "error": 0,
+    "findings": 0,
+    "by_method": {
+      "llm": {
+        "total": 1,
+        "success": 1,
+        "error": 0,
+        "findings": 0
+      }
+    }
+  },
+  "metadata": {
+    "round": 3,
+    "plan_sha256": "30c1d5390697f26d63786be141d4d072a2ddbb60872fa92c6c628faa2d0f966f"
+  }
+}

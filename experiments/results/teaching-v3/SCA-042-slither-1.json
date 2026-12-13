@@ -1,0 +1,316 @@
+{
+  "schema_version": "1.0",
+  "report_type": "audit",
+  "generated_at": "2026-12-13T12:24:01.999272+00:00",
+  "taxonomy": {
+    "reentrancy": {
+      "label": "重入漏洞",
+      "swc_ids": [
+        "SWC-107"
+      ]
+    },
+    "access_control": {
+      "label": "访问控制漏洞",
+      "swc_ids": [
+        "SWC-105",
+        "SWC-106",
+        "SWC-115"
+      ]
+    },
+    "unchecked_external_call": {
+      "label": "未检查外部调用",
+      "swc_ids": [
+        "SWC-104"
+      ]
+    }
+  },
+  "severity_levels": [
+    "high",
+    "medium",
+    "low",
+    "informational",
+    "optimization"
+  ],
+  "confidence_levels": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "result_statuses": [
+    "success",
+    "error"
+  ],
+  "results": [
+    {
+      "sample_id": "SCA-042",
+      "method": "slither",
+      "status": "success",
+      "elapsed_seconds": 0.4911643330001425,
+      "findings": [
+        {
+          "rule_id": "SLITHER-unchecked-send",
+          "vulnerability_type": "unchecked_external_call",
+          "severity": "medium",
+          "confidence": "medium",
+          "file": "input.sol",
+          "start_line": 14,
+          "end_line": 14,
+          "description": "SendBack.withdrawBalance() (input.sol#10-15) ignores return value by msg.sender.send(amountToWithdraw) (input.sol#14)\n",
+          "evidence": [
+            {
+              "file": "input.sol",
+              "start_line": 14,
+              "end_line": 14,
+              "snippet": "msg.sender.send(amountToWithdraw)",
+              "description": "Slither node: msg.sender.send(amountToWithdraw)",
+              "slither_check": "unchecked-send",
+              "slither_id": "ca65d812ad435cdf5f5534e717c12de9facc0c4cc4f50001ab6bd13fbb20246b",
+              "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#unchecked-send"
+            },
+            {
+              "file": "input.sol",
+              "start_line": 10,
+              "end_line": 15,
+              "snippet": "function withdrawBalance() {  \n\t\tuint amountToWithdraw = userBalances[msg.sender];\n\t\tuserBalances[msg.sender] = 0;\n                                            \n\t\tmsg.sender.send(amountToWithdraw);\n\t}",
+              "description": "Slither function: withdrawBalance"
+            }
+          ],
+          "contract": "SendBack",
+          "function": "withdrawBalance",
+          "recommendation": ""
+        }
+      ],
+      "error": null,
+      "metadata": {
+        "input_sha256": "4e0d9022dcba7b63e4273897fad007f7b8f527f191edcdaa086bc34c60836835",
+        "mapping_version": "0.1.0",
+        "compiler_version": "0.4.24",
+        "compiler_version_output": "solc, the solidity compiler commandline interface\nVersion: 0.4.24+commit.e67f0147.Linux.g++",
+        "slither_version": "0.11.6",
+        "slither_version_output": "0.11.6",
+        "solc_ast_format": "legacy",
+        "return_code": 255,
+        "stderr": "\nDetector: unchecked-send\nSendBack.withdrawBalance() (input.sol#10-15) ignores return value by msg.sender.send(amountToWithdraw) (input.sol#14)\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#unchecked-send\n\nDetector: solc-version\nVersion constraint ^0.4.0 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ExpExponentCleanup\n\t- NestedArrayFunctionCallDecoder\n\t- ZeroFunctionSelector\n\t- DelegateCallReturnValue\n\t- ECRecoverMalformedInput\n\t- SkipEmptyStringLiteral\n\t- ConstantOptimizerSubtraction\n\t- IdentityPrecompileReturnIgnored\n\t- HighOrderByteCleanStorage\n\t- OptimizerStaleKnowledgeAboutSHA3\n\t- LibrariesNotCallableFromPayableFunctions.\nIt is used by:\n\t- ^0.4.0 (input.sol#7)\nsolc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity\ninput.sol analyzed (1 contracts with 102 detectors), 3 result(s) found\n",
+        "stdout": "Multiple frameworks detected: solc, Solc-json. Using solc (highest priority). Use --compile-force-framework to override.\n'solc --version' running\n'solc input.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --allow-paths .,/tmp/slither-audit-t6lmhr4e' running\nCompilation warnings/errors on input.sol:\ninput.sol:14:3: Warning: Failure condition of 'send' ignored. Consider using 'transfer' instead.\n\t\tmsg.sender.send(amountToWithdraw);\n\t\t^-------------------------------^\ninput.sol:10:5: Warning: No visibility specified. Defaulting to \"public\". \n    function withdrawBalance() {  \n    ^ (Relevant source part starts here and spans across multiple lines).\n\n",
+        "phase": "analysis",
+        "report_available": true,
+        "raw_report": {
+          "success": true,
+          "error": null,
+          "results": {
+            "detectors": [
+              {
+                "elements": [
+                  {
+                    "type": "function",
+                    "name": "withdrawBalance",
+                    "source_mapping": {
+                      "start": 245,
+                      "length": 199,
+                      "filename_relative": "input.sol",
+                      "filename_absolute": "/tmp/slither-audit-t6lmhr4e/input.sol",
+                      "filename_short": "input.sol",
+                      "is_dependency": false,
+                      "lines": [
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                      ],
+                      "starting_column": 5,
+                      "ending_column": 3
+                    },
+                    "type_specific_fields": {
+                      "parent": {
+                        "type": "contract",
+                        "name": "SendBack",
+                        "source_mapping": {
+                          "start": 177,
+                          "length": 269,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-t6lmhr4e/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            8,
+                            9,
+                            10,
+                            11,
+                            12,
+                            13,
+                            14,
+                            15,
+                            16,
+                            17
+                          ],
+                          "starting_column": 1,
+                          "ending_column": 0
+                        }
+                      },
+                      "signature": "withdrawBalance()"
+                    }
+                  },
+                  {
+                    "type": "node",
+                    "name": "msg.sender.send(amountToWithdraw)",
+                    "source_mapping": {
+                      "start": 407,
+                      "length": 33,
+                      "filename_relative": "input.sol",
+                      "filename_absolute": "/tmp/slither-audit-t6lmhr4e/input.sol",
+                      "filename_short": "input.sol",
+                      "is_dependency": false,
+                      "lines": [
+                        14
+                      ],
+                      "starting_column": 3,
+                      "ending_column": 36
+                    },
+                    "type_specific_fields": {
+                      "parent": {
+                        "type": "function",
+                        "name": "withdrawBalance",
+                        "source_mapping": {
+                          "start": 245,
+                          "length": 199,
+                          "filename_relative": "input.sol",
+                          "filename_absolute": "/tmp/slither-audit-t6lmhr4e/input.sol",
+                          "filename_short": "input.sol",
+                          "is_dependency": false,
+                          "lines": [
+                            10,
+                            11,
+                            12,
+                            13,
+                            14,
+                            15
+                          ],
+                          "starting_column": 5,
+                          "ending_column": 3
+                        },
+                        "type_specific_fields": {
+                          "parent": {
+                            "type": "contract",
+                            "name": "SendBack",
+                            "source_mapping": {
+                              "start": 177,
+                              "length": 269,
+                              "filename_relative": "input.sol",
+                              "filename_absolute": "/tmp/slither-audit-t6lmhr4e/input.sol",
+                              "filename_short": "input.sol",
+                              "is_dependency": false,
+                              "lines": [
+                                8,
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17
+                              ],
+                              "starting_column": 1,
+                              "ending_column": 0
+                            }
+                          },
+                          "signature": "withdrawBalance()"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "description": "SendBack.withdrawBalance() (input.sol#10-15) ignores return value by msg.sender.send(amountToWithdraw) (input.sol#14)\n",
+                "markdown": "[SendBack.withdrawBalance()](input.sol#L10-L15) ignores return value by [msg.sender.send(amountToWithdraw)](input.sol#L14)\n",
+                "first_markdown_element": "input.sol#L10-L15",
+                "id": "ca65d812ad435cdf5f5534e717c12de9facc0c4cc4f50001ab6bd13fbb20246b",
+                "check": "unchecked-send",
+                "impact": "Medium",
+                "confidence": "Medium",
+                "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#unchecked-send"
+              },
+              {
+                "elements": [],
+                "description": "solc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\n",
+                "markdown": "solc-0.4.24 is an outdated solc version. Use a more recent version (at least 0.8.0), if possible.\n",
+                "first_markdown_element": "",
+                "id": "1d687d794f954ee692ca1d58ad5dd8291a8a0b5c0bcc4409d2dd8afb7258e605",
+                "check": "solc-version",
+                "impact": "Informational",
+                "confidence": "High",
+                "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity"
+              },
+              {
+                "elements": [
+                  {
+                    "type": "pragma",
+                    "name": "^0.4.0",
+                    "source_mapping": {
+                      "start": 153,
+                      "length": 23,
+                      "filename_relative": "input.sol",
+                      "filename_absolute": "/tmp/slither-audit-t6lmhr4e/input.sol",
+                      "filename_short": "input.sol",
+                      "is_dependency": false,
+                      "lines": [
+                        7
+                      ],
+                      "starting_column": 1,
+                      "ending_column": 24
+                    },
+                    "type_specific_fields": {
+                      "directive": [
+                        "solidity",
+                        "^",
+                        "0.4",
+                        ".0"
+                      ]
+                    }
+                  }
+                ],
+                "description": "Version constraint ^0.4.0 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ExpExponentCleanup\n\t- NestedArrayFunctionCallDecoder\n\t- ZeroFunctionSelector\n\t- DelegateCallReturnValue\n\t- ECRecoverMalformedInput\n\t- SkipEmptyStringLiteral\n\t- ConstantOptimizerSubtraction\n\t- IdentityPrecompileReturnIgnored\n\t- HighOrderByteCleanStorage\n\t- OptimizerStaleKnowledgeAboutSHA3\n\t- LibrariesNotCallableFromPayableFunctions.\nIt is used by:\n\t- ^0.4.0 (input.sol#7)\n",
+                "markdown": "Version constraint ^0.4.0 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)\n\t- DirtyBytesArrayToStorage\n\t- KeccakCaching\n\t- EmptyByteArrayCopy\n\t- DynamicArrayCleanup\n\t- TupleAssignmentMultiStackSlotComponents\n\t- MemoryArrayCreationOverflow\n\t- privateCanBeOverridden\n\t- IncorrectEventSignatureInLibraries_0.4.x\n\t- ExpExponentCleanup\n\t- NestedArrayFunctionCallDecoder\n\t- ZeroFunctionSelector\n\t- DelegateCallReturnValue\n\t- ECRecoverMalformedInput\n\t- SkipEmptyStringLiteral\n\t- ConstantOptimizerSubtraction\n\t- IdentityPrecompileReturnIgnored\n\t- HighOrderByteCleanStorage\n\t- OptimizerStaleKnowledgeAboutSHA3\n\t- LibrariesNotCallableFromPayableFunctions.\nIt is used by:\n\t- [^0.4.0](input.sol#L7)\n",
+                "first_markdown_element": "input.sol#L7",
+                "id": "60da2c462060bac6bb5dfd77f19bc3eaaf199dc1aa697ccaa704c738e44e85f6",
+                "check": "solc-version",
+                "impact": "Informational",
+                "confidence": "High",
+                "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity"
+              }
+            ]
+          }
+        },
+        "raw_finding_count": 3,
+        "ignored_checks": {
+          "solc-version": 2
+        },
+        "ignored_finding_count": 2,
+        "warnings": [
+          "仅将固定映射中的检测项计入三类目标漏洞；其他项保留在原始报告中。"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "sample_count": 1,
+    "success": 1,
+    "error": 0,
+    "findings": 1,
+    "by_method": {
+      "slither": {
+        "total": 1,
+        "success": 1,
+        "error": 0,
+        "findings": 1
+      }
+    }
+  },
+  "metadata": {
+    "round": 1,
+    "plan_sha256": "30c1d5390697f26d63786be141d4d072a2ddbb60872fa92c6c628faa2d0f966f"
+  }
+}

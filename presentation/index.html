@@ -150,8 +150,8 @@
           <aside class="notes">
             <p><strong>孟佳霖　3:15–4:20（65 秒）</strong></p>
             <p>【进入本页，展示 v1】第一版有 {{v1.total}} 份合约。深红色表示开发集，灰蓝色表示测试集。样本来自 SWC Registry 和 SmartBugs Curated，覆盖三类目标漏洞。每份样本都保留了来源、编译器版本与源码哈希。</p>
-            <p>【前进一步，切换到 v2】环形图放大，合约总数从 {{v1.total}} 增至 {{v2.total}}，开发集和测试集仍按六比四划分。我们在 {{v2.dev}} 份开发合约上调试检测规则和提示词，保留 {{v2.test}} 份用于测试。</p>
-            <p>【前进一步，强调家族划分】我们把 {{families}} 个项目或案例家族作为划分单位，防止相似版本同时出现在开发集和测试集。证据不足的类别标为未知，部分标签还需要人工复核。下面看三类漏洞分别怎样影响合约的状态。</p>
+            <p>【前进一步，切换到 v3】环形图放大，合约总数从 {{v1.total}} 增至 {{v3.total}}，开发集和测试集仍按六比四划分。我们在 {{v3.dev}} 份开发合约上调试检测规则和提示词，保留 {{v3.test}} 份用于测试。</p>
+            <p>【前进一步，强调家族划分】我们把 {{families}} 个项目或案例家族作为划分单位，防止相似版本同时出现在开发集和测试集。v3 替换了三份存在争议或未知标签的样本，目前 120 项均有分类，标签仍待人工复核。下面看三类漏洞分别怎样影响合约的状态。</p>
           </aside>
         </section>
 
@@ -248,13 +248,13 @@
             <h2>对照实验设计</h2>
             <div class="material">
               <div class="scale-equation">
-                <span><b>{{v2.test}}</b> 份测试合约</span> × <span><b>{{methodCount}}</b> 种方法</span> = <span><b>{{records}}</b> 条记录</span>
+                <span><b>{{v3.test}}</b> 份测试合约</span> × <span><b>{{methodCount}}</b> 种方法</span> = <span><b>{{records}}</b> 条记录</span>
               </div>
-              <p class="reuse">复用 Baseline v2 的 {{reused}} 条记录，新增 {{added}} 条协同审计记录</p>
+              <p class="reuse">Extension v2 · 复用 {{reused}} 条历史记录，补测 {{added}} 条</p>
               <div class="scope fragment" data-fragment-index="1">
-                <div class="sample-strip" aria-label="十六份测试合约中，深红色标出四种方法均运行成功的十四份"></div>
+                <div class="sample-strip" aria-label="十六份测试合约中，深红色标出四种方法均运行成功的十五份"></div>
                 <p><b>检测性能</b>四法共同成功的 {{common}} 份合约，共 {{pairs}} 个合约与类别组合</p>
-                <p><b>成功率、耗时与费用</b>全部 {{v2.test}} 份合约，含失败尝试</p>
+                <p><b>成功率、耗时与费用</b>全部 {{v3.test}} 份合约，含失败尝试</p>
               </div>
               <div class="formulae fragment" data-fragment-index="0">
                 <div><b>精确率 P</b>
@@ -275,9 +275,9 @@
           <span class="page-number" aria-label="第 9 页">9</span>
           <aside class="notes">
             <p><strong>郭晓冰　8:05–9:15（70 秒）</strong></p>
-            <p>【进入本页，看实验规模】测试集共 {{v2.test}} 份合约，每份对应四种方法，一共 {{records}} 条记录。原有三种方法的 {{reused}} 条记录直接复用，连同当时的失败和用量一起保留。新增的 {{added}} 次协同审计都重新运行 Slither。两种模型方法都使用 deepseek-flash，相同推理配置，协同方法另有复核提示词。</p>
+            <p>【进入本页，看实验规模】测试集共 {{v3.test}} 份合约，每份对应四种方法，一共 {{records}} 条记录。15 份合约沿用四种方法的 {{reused}} 条历史记录，包括失败和用量。新加入的教学样本执行四种方法，首轮 {{added}} 条结果纳入复评。两种模型方法都使用 deepseek-flash，相同推理配置，协同方法另有复核提示词。</p>
             <p>【前进一步，显示公式】每份合约按三个类别分别判断。同类发现只计一次，未知标签跳过。精确率看报告出来的阳性有多少是真的，召回率看真实阳性中找回了多少。F1 综合前两者，误报率则看实际阴性中有多少被误判。</p>
-            <p>【前进一步，红色代表四法共同成功】部分模型输出达到上限。为让比较的分母一致，我们在四种方法都成功的 {{common}} 份合约上计算检测性能，共 {{pairs}} 个已知的合约与类别组合。成功率、耗时和费用仍覆盖全部 {{v2.test}} 份合约，包括失败尝试。现在先看检测性能。</p>
+            <p>【前进一步，红色代表四法共同成功】部分模型输出达到上限。为让比较的分母一致，我们在四种方法都成功的 {{common}} 份合约上计算检测性能，共 {{pairs}} 个已知的合约与类别组合。成功率、耗时和费用仍覆盖全部 {{v3.test}} 份合约，包括失败尝试。现在先看检测性能。</p>
           </aside>
         </section>
 
@@ -317,7 +317,7 @@
                 <thead><tr><th>指标</th><th>对照方法</th><th>对照值</th><th>协同审计</th><th>变化</th></tr></thead>
                 <tbody></tbody>
               </table>
-              <p class="basis">F1 取共同成功的 {{common}} 份合约，其余指标覆盖全部 {{v2.test}} 份。费用取估算上界。</p>
+              <p class="basis">F1 取共同成功的 {{common}} 份合约，其余指标覆盖全部 {{v3.test}} 份。耗时与费用跨批次，费用取估算上界。</p>
               <span class="fragment cue" aria-hidden="true"></span>
               <span class="fragment cue" aria-hidden="true"></span>
               <span class="fragment cue" aria-hidden="true"></span>
@@ -329,9 +329,9 @@
             <p><strong>郭晓冰　10:35–12:10（95 秒）</strong></p>
             <p>【进入本页，对比 Slither】协同审计的 F1 提高了 {{f1Gain}} 个百分点，补回 {{recovered}} 个真实阳性组合。比如 SCA-007，协同补回了访问控制问题。</p>
             <p>【前进一步，对比独立 LLM】两者 F1 持平。协同纠正了独立模型在 SCA-007 上的重入误报，但在 SCA-038 上仍有访问控制误报。</p>
-            <p>【前进一步，累计耗时】从这里开始统计全部 {{v2.test}} 份合约，包括失败尝试。协同耗时包括静态分析、模型调用和结果融合，本轮降低 {{timeSaved}}%。</p>
+            <p>【前进一步，累计耗时】从这里开始统计全部 {{v3.test}} 份合约，包括失败尝试。协同耗时包括静态分析、模型调用和结果融合，跨批次累计耗时低 {{timeSaved}}%。</p>
             <p>【前进一步，估算费用】输出 Token 从 {{llm.tokens}} 降至 {{collaborative.tokens}}。按项目记录的价格和缓存命中量估算，费用上界降低约 {{costSaved}}%，实际金额以账单为准。</p>
-            <p>【前进一步，成功率】独立模型在 SCA-018 和 SCA-035 上都因输出截断失败，协同完成了前者。两轮调用时间不同，延迟和输出长度都会影响开销，结论限于本轮。下面看修复验证。</p>
+            <p>【前进一步，成功率】两种模型方法都完成了 16 份中的 15 份，剩下的 SCA-035 都因历史输出截断而失败。成功率看是否跑完，F1 衡量完成后误报和漏报的综合表现。另有三份教学样本各复测三轮，两种模型的类别判断都保持一致。下面看修复验证。</p>
           </aside>
         </section>
 
@@ -405,9 +405,9 @@
           <aside class="notes">
             <p><strong>郭晓冰　14:40–17:10（150 秒）</strong></p>
             <p>【合约审计，约 35 秒】点击第一个入口。这里可以选择合约和检测方法。当前打开的是已经完成的 UncheckedPayout 任务。请看源码位置和协同复核依据，静态告警、模型判断和最终发现都能核对。用 Ctrl+W 关闭演示标签页。</p>
-            <p>【实验结果，约 40 秒】打开 Extension 的四方法对照，展示指标、混淆矩阵和逐样本记录。切换共同成功与各方法可用，说明覆盖样本变化会影响分数。返回幻灯片。</p>
+            <p>【实验结果，约 40 秒】打开 Extension v2 的四方法对照，展示指标、混淆矩阵和逐样本记录。切换共同成功与各方法可用，说明覆盖样本变化会影响分数。返回幻灯片。</p>
             <p>【AI 辅助修复，约 45 秒】展示保存的候选、修改说明、编译和 Foundry 断言。这里默认是另一次 Web 任务，可以在左侧切换到刚才的三个归档案例。关闭标签页。</p>
-            <p>【漏洞案例，约 30 秒】打开重入案例，指出这里展示的是人工修复参考及测试记录，AI 候选沿用相应的验证逻辑。关闭标签页后，由孟佳霖总结。若平台临时不可用，在本页按 B 切换到本地截图入口，再按 B 恢复。</p>
+            <p>【漏洞案例，约 30 秒】打开重入案例，指出这里展示的是人工修复参考及测试记录，AI 候选沿用相应的验证逻辑。关闭标签页后，由孟佳霖总结。若平台临时不可用，在本页按 B 切换到本地课件和截图，再按 B 恢复。</p>
           </aside>
         </section>
 
@@ -417,7 +417,7 @@
             <div class="material">
               <div class="findings cascade">
                 <p><b>漏洞检测</b><span>独立 LLM 与协同审计的召回率均为 <strong>{{llm.rates.1}}%</strong></span></p>
-                <p><b>协同审计</b><span>F1 同为 <strong>{{collaborative.rates.2}}%</strong>，本轮累计耗时降低 <strong>{{timeSaved}}%</strong></span></p>
+                <p><b>协同审计</b><span>两种模型的 F1 均为 <strong>{{collaborative.rates.2}}%</strong>，执行成功率均为 <strong>{{llm.successRate}}%</strong></span></p>
                 <p><b>AI 辅助修复</b><span>三个教学案例通过 <strong>{{tests}}</strong> 项安全与功能测试</span></p>
               </div>
               <div class="people fragment">
@@ -430,7 +430,7 @@
           <span class="page-number" aria-label="第 15 页">15</span>
           <aside class="notes">
             <p><strong>孟佳霖　17:10–18:15（65 秒）</strong></p>
-            <p>【进入本页，按三行总结】回到开头的三个问题。检测方面，Rules 精确率最高，两种模型方法的召回率均为 {{llm.rates.1}}%。协同审计比单独运行 Slither 找到更多真实阳性，与独立 LLM 的 F1 持平，本轮耗时和估算费用更低。三个教学案例的候选都通过了编译和已有的九项测试。</p>
+            <p>【进入本页，按三行总结】回到开头的三个问题。检测方面，Rules 精确率最高，两种模型方法的召回率均为 {{llm.rates.1}}%。协同审计比单独运行 Slither 找到更多真实阳性，与独立 LLM 的 F1 和执行成功率均持平。协同记录还能逐条追溯告警的确认、排除和补充。跨批次累计耗时和估算费用更低。三个教学案例的候选都通过了编译和已有的九项测试。</p>
             <p>【前进一步，显示分工】我主要负责初始数据集、三种基础检测方法、基础修复验证，以及 Web 平台和 SOLBIT 界面。郭晓冰负责数据扩充、协同审计、四方法对照实验、AI 辅助修复和系统整合。</p>
             <p>【停留，交代局限】本轮样本规模有限，部分输出出现截断，标签尚未全部人工复核。修复也只在三个教学合约上验证。后续可以加入更多独立项目，扩展功能和安全测试的覆盖范围。以上就是本次汇报。</p>
           </aside>
@@ -447,6 +447,6 @@
     <script src="vendor/reveal/dist/reveal.js"></script>
     <script src="vendor/reveal/plugin/notes/notes.js"></script>
     <script src="js/config.js"></script>
-    <script src="charts/experiment-data.js"></script>
-    <script src="js/deck.js"></script>
+    <script src="charts/experiment-data.js?v=3"></script>
+    <script src="js/deck.js?v=3"></script>
 </body></html>

@@ -4,30 +4,30 @@ window.experiment = {
     "test": 8,
     "total": 20
   },
-  "v2": {
+  "v3": {
     "dev": 24,
     "test": 16,
     "total": 40
   },
   "categories": 3,
-  "families": 25,
+  "families": 26,
   "records": 64,
   "methodCount": 4,
   "rules": {
     "name": "Rules",
     "counts": [
-      9,
+      10,
       1,
-      29,
+      31,
       3
     ],
     "rates": [
-      90.0,
-      75.0,
-      81.82,
-      3.33
+      90.91,
+      76.92,
+      83.33,
+      3.12
     ],
-    "time": 19.92085365999995,
+    "time": 18.9570292559998,
     "usd": 0.0,
     "tokens": 0,
     "success": 16,
@@ -37,18 +37,18 @@ window.experiment = {
   "slither": {
     "name": "Slither",
     "counts": [
-      7,
+      8,
       1,
-      29,
+      31,
       5
     ],
     "rates": [
-      87.5,
-      58.33,
-      70.0,
-      3.33
+      88.89,
+      61.54,
+      72.73,
+      3.12
     ],
-    "time": 57.37593756900009,
+    "time": 54.39662724600021,
     "usd": 0.0,
     "tokens": 0,
     "success": 16,
@@ -58,48 +58,48 @@ window.experiment = {
   "llm": {
     "name": "LLM",
     "counts": [
-      11,
+      12,
       2,
-      28,
+      30,
       1
     ],
     "rates": [
-      84.62,
-      91.67,
-      88.0,
-      6.67
+      85.71,
+      92.31,
+      88.89,
+      6.25
     ],
-    "time": 327.21541183199986,
-    "usd": 0.06561876,
-    "tokens": 50515,
-    "success": 14,
-    "total": 16,
-    "successRate": 87.5
-  },
-  "collaborative": {
-    "name": "Slither + LLM",
-    "counts": [
-      11,
-      2,
-      28,
-      1
-    ],
-    "rates": [
-      84.62,
-      91.67,
-      88.0,
-      6.67
-    ],
-    "time": 257.5571917609999,
-    "usd": 0.051575208000000004,
-    "tokens": 38601,
+    "time": 291.2428226150001,
+    "usd": 0.056690256,
+    "tokens": 42993,
     "success": 15,
     "total": 16,
     "successRate": 93.75
   },
-  "positive": 12,
-  "negative": 30,
-  "pairs": 42,
+  "collaborative": {
+    "name": "Slither + LLM",
+    "counts": [
+      12,
+      2,
+      30,
+      1
+    ],
+    "rates": [
+      85.71,
+      92.31,
+      88.89,
+      6.25
+    ],
+    "time": 246.28740667700004,
+    "usd": 0.04945224,
+    "tokens": 36847,
+    "success": 15,
+    "total": 16,
+    "successRate": 93.75
+  },
+  "positive": 13,
+  "negative": 32,
+  "pairs": 45,
   "samples": [
     {
       "id": "SCA-001",
@@ -128,10 +128,6 @@ window.experiment = {
     {
       "id": "SCA-016",
       "common": true
-    },
-    {
-      "id": "SCA-018",
-      "common": false
     },
     {
       "id": "SCA-033",
@@ -164,20 +160,23 @@ window.experiment = {
     {
       "id": "SCA-040",
       "common": true
+    },
+    {
+      "id": "SCA-042",
+      "common": true
     }
   ],
-  "common": 14,
-  "reused": 48,
-  "added": 16,
-  "alerts": 17,
-  "confirmed": 16,
+  "common": 15,
+  "reused": 60,
+  "added": 4,
+  "alerts": 15,
+  "confirmed": 14,
   "dismissed": 1,
   "additions": 5,
-  "final": 21,
-  "timeSaved": 21.29,
-  "costSaved": 21.4,
-  "successGain": 6.25,
-  "f1Gain": 18.0,
+  "final": 19,
+  "timeSaved": 15.44,
+  "costSaved": 12.77,
+  "f1Gain": 16.16,
   "recovered": 4,
   "repairs": [
     {
