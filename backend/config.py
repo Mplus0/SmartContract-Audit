@@ -21,7 +21,7 @@ class LLMConfig:
     model: str = "deepseek-flash"
     thinking: bool = True
     reasoning_effort: str = "high"
-    max_tokens: int = 8192
+    max_tokens: int | None = None
     timeout: float = 120
     max_attempts: int = 2
     retry_delay: float = 1
@@ -40,11 +40,14 @@ class LLMConfig:
             raise ValueError("LLM_MODEL 不能为空")
         if self.reasoning_effort not in {"low", "high", "max"}:
             raise ValueError("LLM_REASONING_EFFORT 必须是 low/high/max")
-        for name in ("max_tokens", "max_attempts", "max_input_bytes"):
+        if self.max_tokens is not None:
+            if type(self.max_tokens) is not int or self.max_tokens <= 0:
+                raise ValueError("max_tokens 必须是正整数")
+            if self.max_tokens > 393216:
+                raise ValueError("max_tokens 超过当前 DeepSeek 输出上限")
+        for name in ("max_attempts", "max_input_bytes"):
             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
                 raise ValueError(f"{name} 必须是正整数")
-        if self.max_tokens > 393216:
-            raise ValueError("max_tokens 超过当前 DeepSeek 输出上限")
         if not math.isfinite(self.timeout) or self.timeout <= 0:
             raise ValueError("timeout 必须是正数")
         if not math.isfinite(self.retry_delay) or self.retry_delay < 0:
@@ -57,7 +60,15 @@ def load_llm_config(env_file: Path | None = PROJECT_ROOT / ".env") -> LLMConfig:
     if env_file is not None:
         values.update({key: value for key, value in dotenv_values(env_file).items() if value is not None})
     options = {}
-    for name, converter, default in (("MAX_TOKENS", int, 8192), ("TIMEOUT", float, 120),
+    raw_max_tokens = values.get("LLM_MAX_TOKENS", "").strip()
+    if raw_max_tokens and raw_max_tokens.lower() not in {"none", "null"}:
+        try:
+            options["max_tokens"] = int(raw_max_tokens)
+        except ValueError as exc:
+            raise ValueError("LLM_MAX_TOKENS 数字配置无效") from exc
+    else:
+        options["max_tokens"] = None
+    for name, converter, default in (("TIMEOUT", float, 120),
                                      ("MAX_ATTEMPTS", int, 2), ("RETRY_DELAY", float, 1),
                                      ("MAX_INPUT_BYTES", int, 200000)):
         try:
