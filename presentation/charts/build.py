@@ -7,7 +7,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent
 RESULTS = OUT.parents[1] / "experiments/results"
-EXT = RESULTS / "Extension v2"
+EXT = RESULTS / "extension-v3-prompt-opt"
 METHODS = {"rules": "Rules", "slither": "Slither", "llm": "LLM", "collaborative": "Slither + LLM"}
 
 
@@ -38,14 +38,14 @@ def save_records(collaboration):
     shutil.copyfile(EXT / "splits.snapshot.json", dest / "splits-v3.json")
     with (dest / "reviews.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(["sample_id", "status", "alerts", "confirmed", "dismissed", "additions", "final"])
+        writer.writerow(["sample_id", "status", "alerts", "confirmed", "dismissed", "additions", "merged", "final"])
         for row in collaboration:
-            counts = [""] * 5
+            counts = [""] * 6
             if row["status"] == "success":
                 info = row["metadata"]
                 votes = Counter(v["verdict"] for v in info["reviews"])
                 counts = [len(info["alerts"]), votes["confirmed"], votes["dismissed"],
-                          info["addition_count"], len(row["findings"])]
+                          info["addition_count"], info["duplicates_merged"], len(row["findings"])]
             writer.writerow([row["sample_id"], row["status"], *counts])
 
 
@@ -55,7 +55,7 @@ def collect():
     methods = list(METHODS)
     common = [r for r in rows(EXT / "metrics.csv") if r["view"] == "common" and r["category"] == "all"]
     measurements = {r["method"]: r for r in rows(EXT / "resources.csv")}
-    data = {"v1": split(1), "v3": split(3), "categories": len(labels["taxonomy"]),
+    data = {"run": EXT.name, "v1": split(1), "v3": split(3), "categories": len(labels["taxonomy"]),
             "families": len({s["project_id"] for s in labels["samples"]}),
             "records": len(detections), "methodCount": len(methods)}
     for r in common:
@@ -78,24 +78,24 @@ def collect():
     collaboration = [r for r in detections if r["method"] == "collaborative"]
     valid = [r for r in collaboration if r["status"] == "success"]
     verdicts = Counter(v["verdict"] for r in valid for v in r["metadata"]["reviews"])
-    origin = read(EXT / "manifest.json")["provenance"]
-    data.update(reused=len(origin["reused_ids"]) * len(methods),
-                added=len(origin["new_ids"]) * len(methods),
-                alerts=sum(len(r["metadata"]["alerts"]) for r in valid),
+    data.update(alerts=sum(len(r["metadata"]["alerts"]) for r in valid),
                 confirmed=verdicts["confirmed"], dismissed=verdicts["dismissed"],
                 additions=sum(r["metadata"]["addition_count"] for r in valid),
+                merged=sum(r["metadata"]["duplicates_merged"] for r in valid),
                 final=sum(len(r["findings"]) for r in valid))
     if data["alerts"] != data["confirmed"] + data["dismissed"]:
         raise ValueError("Incomplete Slither review records")
+    if data["confirmed"] + data["additions"] != data["merged"] + data["final"]:
+        raise ValueError("Inconsistent finding counts after deduplication")
     if data["records"] != len(sample_ids) * len(methods) or len(valid) != data["collaborative"]["success"]:
         raise ValueError("Inconsistent detection coverage")
     save_records(collaboration)
     llm, collab = data["llm"], data["collaborative"]
-    data["timeSaved"] = round(100 * (1 - collab["time"] / llm["time"]), 2)
-    data["costSaved"] = round(100 * (1 - collab["usd"] / llm["usd"]), 2)
-    if data["reused"] + data["added"] != data["records"]:
-        raise ValueError("Inconsistent result provenance")
-    data["f1Gain"] = round(collab["rates"][2] - data["slither"]["rates"][2], 2)
+    data["timeChange"] = round(100 * (collab["time"] / llm["time"] - 1), 2)
+    data["costChange"] = round(100 * (collab["usd"] / llm["usd"] - 1), 2)
+    f1 = {r["method"]: float(r["f1"]) for r in common}
+    data["f1VsSlither"] = round(100 * (f1["collaborative"] - f1["slither"]), 2)
+    data["f1VsLlm"] = round(100 * (f1["collaborative"] - f1["llm"]), 2)
     predictions = rows(EXT / "predictions.csv")
     positive = {m: {(r["sample_id"], r["category"]) for r in predictions
                     if r["method"] == m and r["common_included"] == "True" and r["outcome"] == "TP"}

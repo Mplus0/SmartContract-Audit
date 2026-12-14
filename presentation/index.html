@@ -7,7 +7,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="vendor/reveal/dist/reset.css">
     <link rel="stylesheet" href="vendor/reveal/dist/reveal.css">
-    <link rel="stylesheet" href="css/deck.css">
+    <link rel="stylesheet" href="css/deck.css?v=6">
   </head>
   <body>
     <template id="chapter-navigation">
@@ -28,7 +28,7 @@
           <img class="wordmark" src="assets/template/wordmark.png" alt="深圳大学"><h1>智能合约漏洞检测与 AI 辅助审计效果比较</h1><p class="subtitle">区块链课程期末项目　·　N3</p><p class="byline">汇报人：孟佳霖、郭晓冰</p>
           <aside class="notes">
             <p><strong>孟佳霖　0:00–0:30（30 秒）</strong></p>
-            <p>【开场】各位老师好，我们是 N3 组的孟佳霖和郭晓冰。今天汇报的题目是《智能合约漏洞检测与 AI 辅助审计效果比较》。智能合约可以自动执行交易，但程序写得是否安全，仍然需要检查。我们把四种方法放在同一批合约上比较，再让 AI 修复三份教学合约，实际检验修改是否有效。先来看，为什么审计需要不同的方法。</p>
+            <p>【开场】各位老师好，我们是 N3 组的孟佳霖和郭晓冰。今天汇报的题目是《智能合约漏洞检测与 AI 辅助审计效果比较》。我们想回答两个问题。面对同一批合约，哪种方法查得更准？发现问题之后，AI 给出的修复能不能通过测试？</p>
           </aside>
         </section>
 
@@ -51,8 +51,8 @@
           <span class="page-number" aria-label="第 2 页">2</span>
           <aside class="notes">
             <p><strong>孟佳霖　0:30–1:25（55 秒）</strong></p>
-            <p>【进入本页，沿箭头讲解】智能合约把转账、权限管理等规则写进程序。比如合约已经把一笔款项记为支付完成，实际付款却失败了。每一条代码都有可能按原样执行，最后的账本还是会出错。这就是我们在部署前要做安全审计的原因。</p>
-            <p>【前进一步，显示对照表】人工规则和静态分析能快速检查常见的代码模式，适合反复运行。一旦问题涉及谁能修改权限、哪些状态必须同时更新，就需要结合上下文理解。大语言模型能帮助分析这类逻辑，也会产生误判，每次调用还有时间和费用成本。如何判断各自适合什么场景？我们从三个方面做了实验。</p>
+            <p>【沿箭头讲解】智能合约把转账、权限管理等规则写进程序。举个例子，一笔钱明明没付出去，合约却已经记成了「已付款」。代码照常运行，账本还是记错了。这类问题就需要在部署前查出来。</p>
+            <p>【显示对照表】人工规则和静态分析擅长快速检查常见的代码模式。碰到「谁有权修改这个状态」这类问题，就得多看几行代码，理解前后的逻辑。大模型能帮我们读上下文，也会看错，而且每次调用都要花时间和费用。我们通过实验比较这几种方法的取舍。</p>
           </aside>
         </section>
 
@@ -72,9 +72,9 @@
           <span class="page-number" aria-label="第 3 页">3</span>
           <aside class="notes">
             <p><strong>孟佳霖　1:25–2:10（45 秒）</strong></p>
-            <p>【进入本页，沿路线从左往右讲】第一步是建立检测基准。用 Rules、Slither 和独立 LLM 分别检查同一批合约，比较每种方法的误报与漏报。</p>
-            <p>【前进一步，突出协同审计】第二步把静态分析和模型结合起来。让模型拿着 Slither 的告警核对源码，看它能否排除误报、补充遗漏，再与前三种方法比较。</p>
-            <p>【前进一步，突出 AI 辅助修复】第三步从发现问题走向验证修复。我们让模型生成候选合约，通过编译、安全测试和功能回归检查修复效果。下面看系统怎样把三个阶段连接起来。</p>
+            <p>【沿路线从左往右讲】我们先做基准实验。让人工规则、Slither 和独立 LLM 分别审计同一批合约，看每种方法会报错哪些问题，又会漏掉哪些问题。</p>
+            <p>【突出协同审计】接着让 Slither 和大模型一起工作。模型对照源码核查 Slither 的告警，也可以补充静态分析漏掉的问题。我们把这套协同方法和前面三种方法放在一起比较。</p>
+            <p>【突出 AI 辅助修复】最后看看发现问题之后怎么修。我们让模型给出候选合约，再编译和跑测试，检查漏洞有没有修好，原来的功能还能不能正常使用。</p>
           </aside>
         </section>
 
@@ -118,9 +118,9 @@
           <span class="page-number" aria-label="第 4 页">4</span>
           <aside class="notes">
             <p><strong>孟佳霖　2:10–3:15（65 秒）</strong></p>
-            <p>【进入本页，从上方平台看左侧输入】Web 平台是统一的交互入口。用户可以选内置合约，也可以上传源码，再指定一种检测方法。四种方法按需调用。</p>
-            <p>【前进一步，突出统一结果】各方法的输出格式不同。系统把发现统一为漏洞类别、风险等级、代码位置与依据，并保留执行状态和耗时，便于从平台回查。</p>
-            <p>【前进一步，沿分支说明用途】实验评价把检测结果与独立标签对照。另一条分支由用户发起，把源码和协同审计发现交给模型，再验证候选修复。平台可以查看两类记录。先介绍实验使用的数据。</p>
+            <p>【从上方平台看左侧输入】这些操作都可以从 Web 平台开始。我们可以选内置合约，也可以上传自己的源码，再选一种方法运行。</p>
+            <p>【突出统一结果】四种方法原本给出的报告格式各不相同。我们把它们整理成统一的结果，标明漏洞类别、风险、代码位置和判断依据。做了多久、有没有跑完，也能在平台上查到。</p>
+            <p>【沿分支说明用途】拿到结果以后，我们可以用它做两件事。做实验时，把检测发现和已有标签对照。要修复时，把源码和协同审计的发现交给模型，再验它给出的候选方案。接下来先说实验用的合约从哪里来。</p>
           </aside>
         </section>
 
@@ -140,18 +140,18 @@
                   <h3></h3>
                   <p>开发集<strong></strong><span></span></p>
                   <p>测试集<strong></strong><span></span></p>
-                  <div class="family-count fragment" data-fragment-index="0">{{families}} 个项目或案例家族</div>
                 </div>
               </div>
-              <div class="source-line"><span>SWC Registry · SmartBugs Curated</span><b class="fragment" data-fragment-index="1">同一家族的合约只进入一个集合</b></div>
+              <span class="fragment cue" data-fragment-index="0" aria-hidden="true"></span>
+              <div class="source-line"><span>SWC Registry · SmartBugs Curated</span><b class="fragment" data-fragment-index="1">同源合约不跨开发集和测试集</b></div>
             </div>
           </main>
           <span class="page-number" aria-label="第 5 页">5</span>
           <aside class="notes">
             <p><strong>孟佳霖　3:15–4:20（65 秒）</strong></p>
-            <p>【进入本页，展示 v1】第一版有 {{v1.total}} 份合约。深红色表示开发集，灰蓝色表示测试集。样本来自 SWC Registry 和 SmartBugs Curated，覆盖三类目标漏洞。每份样本都保留了来源、编译器版本与源码哈希。</p>
-            <p>【前进一步，切换到 v3】环形图放大，合约总数从 {{v1.total}} 增至 {{v3.total}}，开发集和测试集仍按六比四划分。我们在 {{v3.dev}} 份开发合约上调试检测规则和提示词，保留 {{v3.test}} 份用于测试。</p>
-            <p>【前进一步，强调家族划分】我们把 {{families}} 个项目或案例家族作为划分单位，防止相似版本同时出现在开发集和测试集。v3 替换了三份存在争议或未知标签的样本，目前 120 项均有分类，标签仍待人工复核。下面看三类漏洞分别怎样影响合约的状态。</p>
+            <p>【展示 v1】最初的数据集有 {{v1.total}} 份合约，样本来自 SWC Registry 和 SmartBugs Curated，覆盖三个漏洞类别。我们保留了每份合约的来源、编译器版本和源码哈希，方便复查。</p>
+            <p>【切换到 v3】后来我们扩展了数据集，合约总数从 {{v1.total}} 增至 {{v3.total}}，开发集和测试集仍按六比四划分。我们用 {{v3.dev}} 份开发集样本调试规则和提示词，另外留出 {{v3.test}} 份做测试。</p>
+            <p>【按来源分组】这些合约按来源分成了 {{families}} 组。比如，两份来自 SimpleDAO 的合约会放在同一个集合里，避免我们用某个案例做过调试，测试时又遇到它的相似版本。第三版还替换了三份样本，标签仍有待人工复核。</p>
           </aside>
         </section>
 
@@ -171,9 +171,9 @@
           <span class="page-number" aria-label="第 6 页">6</span>
           <aside class="notes">
             <p><strong>孟佳霖　4:20–5:35（75 秒）</strong></p>
-            <p>【进入本页，看重入时序】按从上到下的顺序看。金库核对余额后先转账，扣减余额还没发生。此时如果出现回调，程序读到的还是旧余额。修复时我们会再看这两个操作的先后顺序。</p>
-            <p>【前进一步，切到访问控制】钱包用所有者身份限制操作。问题在于初始化入口缺少限制，所有者记录可能被改写。除了看操作权限，还要检查身份最初由谁设置、能否重复设置。</p>
-            <p>【前进一步，切到付款状态】付款合约先记账，对外付款却失败了。程序没有检查失败标志，最后账本仍然显示已付款。这三种问题分别涉及执行顺序、身份约束和调用结果。下面看四种方法如何检测。</p>
+            <p>【看重入时序】先看重入。这个金库在转账完成后才更新余额。如果转账时触发了回调，合约读到的仍然是旧余额。等会儿看修复案例时，可以留意这两个操作的顺序。</p>
+            <p>【切到访问控制】再看访问控制。钱包通过所有者身份来限制操作，但设置所有者的入口缺少限制，已经登记的所有者也可能被改写。这里要检查的是，谁能设置所有者，以及能不能反复设置。</p>
+            <p>【切到付款状态】最后是未检查外部调用。付款合约先把这笔款项记成已付。实际付款失败后，它没检查调用结果，账本就一直显示已付款。接下来看看四种方法怎么查这三类问题。</p>
           </aside>
         </section>
 
@@ -195,8 +195,8 @@
           <span class="page-number" aria-label="第 7 页">7</span>
           <aside class="notes">
             <p><strong>孟佳霖　5:35–6:35（60 秒）</strong></p>
-            <p>【进入本页，从上到下看前三行】Rules 是我们实现的规则检测器。它读取 Solidity 抽象语法树，也就是表里的 AST，再匹配预先写好的漏洞模式。Slither 结合编译信息、代码结构和数据流做静态分析，给出结构化告警。独立 LLM 直接读取完整源码，由 DeepSeek 结合上下文给出位置和判断依据。</p>
-            <p>【前进一步，突出第四行】前三种方法独立运行，构成 Baseline。第四种先运行 Slither，再把告警和源码一并交给大模型，让模型逐条核对，也允许它报告遗漏。接下来由郭晓冰介绍具体实现。</p>
+            <p>【从上到下看前三行】第一种是我们实现的人工规则。它把 Solidity 源码解析成语法树，再按预先写好的规则找漏洞模式。第二种是 Slither，它通过静态分析给出告警。第三种是独立 LLM，直接让 DeepSeek 读源码，指出可疑位置并解释理由。</p>
+            <p>【突出第四行】这三种方法独立运行，作为对照。第四种把 Slither 的告警和源码一起交给模型，让它逐条核对，也可以补充遗漏。接下来由郭晓冰介绍协同审计怎么做。</p>
           </aside>
         </section>
 
@@ -231,15 +231,14 @@
                   <svg class="sankey" viewBox="0 0 1000 390" role="img"></svg>
                 </div>
               </div>
-              <p class="flow-caption"></p>
               <span class="fragment cue" aria-hidden="true"></span>
             </div>
           </main>
           <span class="page-number" aria-label="第 8 页">8</span>
           <aside class="notes">
             <p><strong>郭晓冰　6:35–8:05（90 秒）</strong></p>
-            <p>【进入本页，看流程图】大家好，接下来由我介绍协同审计。我们用指定版本的编译器运行 Slither，筛出三类目标告警，逐条编号。模型结合带行号的源码，逐条确认或排除告警，也可以补充遗漏。请看右侧，排除项到此为止。确认项和补充项经过证据校验后，按类别和主证据区间去重。</p>
-            <p>【前进一步，切换到桑基图】流带宽度代表发现条数。在 {{collaborative.success}} 次成功的协同审计中，Slither 产生 {{alerts}} 条目标告警。上方细流是排除的 {{dismissed}} 条，其余 {{confirmed}} 条保留。模型另补充 {{additions}} 条，最后得到 {{final}} 条发现。它们是否属于真实阳性，还要与独立标签比较。</p>
+            <p>【看流程图】大家好，接下来由我介绍协同审计。我们先用 Slither 检查合约，把这次关心的三类告警挑出来、编好号，再连同带行号的源码一起给模型。模型逐条判断哪些告警该保留，哪些可以排除，还能指出 Slither 没报出的可疑问题。最后，我们核对代码依据，把重复的发现合并起来。</p>
+            <p>【切换到桑基图】本轮 Slither 一共给出 {{alerts}} 条目标告警。模型复核后保留 {{confirmed}} 条、排除 {{dismissed}} 条，还补充了 {{additions}} 条 Slither 没有报出的候选发现。合并 {{merged}} 条重复记录后，最后报告了 {{final}} 条发现。这些判断准不准，还要和标签对照。</p>
           </aside>
         </section>
 
@@ -249,12 +248,6 @@
             <div class="material">
               <div class="scale-equation">
                 <span><b>{{v3.test}}</b> 份测试合约</span> × <span><b>{{methodCount}}</b> 种方法</span> = <span><b>{{records}}</b> 条记录</span>
-              </div>
-              <p class="reuse">Extension v2 · 复用 {{reused}} 条历史记录，补测 {{added}} 条</p>
-              <div class="scope fragment" data-fragment-index="1">
-                <div class="sample-strip" aria-label="十六份测试合约中，深红色标出四种方法均运行成功的十五份"></div>
-                <p><b>检测性能</b>四法共同成功的 {{common}} 份合约，共 {{pairs}} 个合约与类别组合</p>
-                <p><b>成功率、耗时与费用</b>全部 {{v3.test}} 份合约，含失败尝试</p>
               </div>
               <div class="formulae fragment" data-fragment-index="0">
                 <div><b>精确率 P</b>
@@ -270,14 +263,19 @@
                   <math display="block"><mo>=</mo><mfrac><mi>FP</mi><mrow><mi>FP</mi><mo>+</mo><mi>TN</mi></mrow></mfrac></math>
                 </div>
               </div>
+              <div class="scope fragment" data-fragment-index="1">
+                <div class="sample-strip" aria-label="深红色标出四种方法均成功的合约"></div>
+                <p><b>检测性能</b>四种方法均成功的 {{common}} 份合约，共 {{pairs}} 个组合</p>
+                <p><b>执行结果</b>{{records}} 条检测记录均成功完成</p>
+              </div>
             </div>
           </main>
           <span class="page-number" aria-label="第 9 页">9</span>
           <aside class="notes">
             <p><strong>郭晓冰　8:05–9:15（70 秒）</strong></p>
-            <p>【进入本页，看实验规模】测试集共 {{v3.test}} 份合约，每份对应四种方法，一共 {{records}} 条记录。15 份合约沿用四种方法的 {{reused}} 条历史记录，包括失败和用量。新加入的教学样本执行四种方法，首轮 {{added}} 条结果纳入复评。两种模型方法都使用 deepseek-flash，相同推理配置，协同方法另有复核提示词。</p>
-            <p>【前进一步，显示公式】每份合约按三个类别分别判断。同类发现只计一次，未知标签跳过。精确率看报告出来的阳性有多少是真的，召回率看真实阳性中找回了多少。F1 综合前两者，误报率则看实际阴性中有多少被误判。</p>
-            <p>【前进一步，红色代表四法共同成功】部分模型输出达到上限。为让比较的分母一致，我们在四种方法都成功的 {{common}} 份合约上计算检测性能，共 {{pairs}} 个已知的合约与类别组合。成功率、耗时和费用仍覆盖全部 {{v3.test}} 份合约，包括失败尝试。现在先看检测性能。</p>
+            <p>【实验规模】这一轮，我们沿用上一版的 {{v3.test}} 份测试合约和标签，用四种方法分别审计，一共得到 {{records}} 条记录。两种模型方法都使用 deepseek-flash。这次去掉了请求里原先设置的 8192 Token 输出上限，也更新了协同审计的复核提示词。</p>
+            <p>【显示公式】每份合约按三类漏洞分别评分。同一类里报出多个位置也只计一次，标签未知的项跳过。精确率看报出来的有多少是真的，召回率看真实存在的有多少被找到了。F1 把这两项合在一起看，误报率则看实际没问题的组合里有多少被误判。</p>
+            <p>【显示统计范围】这次四种方法都跑完了 {{common}} 份合约。每份合约按三类漏洞评分，所以每种方法都用同样的 {{pairs}} 个组合作比较。</p>
           </aside>
         </section>
 
@@ -295,7 +293,6 @@
                 <div class="false-rate layer"></div>
                 <div class="heat layer"></div>
               </div>
-              <div class="cohort"><span>共同成功的 {{common}} 份合约 · {{pairs}} 个组合</span><b></b></div>
               <span class="fragment cue" aria-hidden="true"></span>
               <span class="fragment cue" aria-hidden="true"></span>
             </div>
@@ -303,9 +300,9 @@
           <span class="page-number" aria-label="第 10 页">10</span>
           <aside class="notes">
             <p><strong>郭晓冰　9:15–10:35（80 秒）</strong></p>
-            <p>【进入本页，先看雷达图和右侧数据】四条轴都越靠外越好，特异度等于一减误报率。Rules 的精确率最高，为 {{rules.rates.0}}%。两种模型方法在 {{positive}} 个阳性里都找到 {{llm.counts.0}} 个，召回率达到 {{llm.rates.1}}%，F1 都是 {{llm.rates.2}}%。图中的实线和虚线画在相同位置。</p>
-            <p>【前进一步，看误报率】这张图越低越好，纵轴从 0 到 8%。Rules 和 Slither 的误报率均为 {{rules.rates.3}}%，独立 LLM 和协同审计均为 {{llm.rates.3}}%。这项差距对应多少次误判？</p>
-            <p>【前进一步，核对混淆矩阵】行是真实类别，列是预测类别。{{negative}} 个阴性组合里，前两种方法各误报一次，两种模型方法各误报两次。两种模型汇总分数相同，具体误判的合约却有差别。再来看协同的收益与代价。</p>
+            <p>【综合性能】先看深红色虚线，它代表协同审计。这一轮协同的精确率是 {{collaborative.rates.0}}%，召回率是 {{collaborative.rates.1}}%，F1 是 {{collaborative.rates.2}}%，这三项都是四种方法里最高的。图上的特异度是一减误报率，越靠外表示误报率越低。</p>
+            <p>【误报率】在 {{negative}} 个实际没有对应漏洞的组合里，独立 LLM 误报了 {{llm.counts.1}} 个，误报率是 {{llm.rates.3}}%。协同审计误报了 {{collaborative.counts.1}} 个，和 Rules、Slither 一样，误报率都是 {{collaborative.rates.3}}%。</p>
+            <p>【混淆矩阵】误报看矩阵的左下角，漏报看右上角。独立 LLM 漏掉了 {{llm.counts.3}} 个实际有漏洞的组合。协同把 {{positive}} 个实际有漏洞的组合都找到了，还有 {{collaborative.counts.1}} 个误报，都出在访问控制这一类。</p>
           </aside>
         </section>
 
@@ -317,7 +314,7 @@
                 <thead><tr><th>指标</th><th>对照方法</th><th>对照值</th><th>协同审计</th><th>变化</th></tr></thead>
                 <tbody></tbody>
               </table>
-              <p class="basis">F1 取共同成功的 {{common}} 份合约，其余指标覆盖全部 {{v3.test}} 份。耗时与费用跨批次，费用取估算上界。</p>
+              <p class="basis">按本轮 {{v3.test}} 份测试合约统计 · API 费用为估算上界</p>
               <span class="fragment cue" aria-hidden="true"></span>
               <span class="fragment cue" aria-hidden="true"></span>
               <span class="fragment cue" aria-hidden="true"></span>
@@ -327,11 +324,11 @@
           <span class="page-number" aria-label="第 11 页">11</span>
           <aside class="notes">
             <p><strong>郭晓冰　10:35–12:10（95 秒）</strong></p>
-            <p>【进入本页，对比 Slither】协同审计的 F1 提高了 {{f1Gain}} 个百分点，补回 {{recovered}} 个真实阳性组合。比如 SCA-007，协同补回了访问控制问题。</p>
-            <p>【前进一步，对比独立 LLM】两者 F1 持平。协同纠正了独立模型在 SCA-007 上的重入误报，但在 SCA-038 上仍有访问控制误报。</p>
-            <p>【前进一步，累计耗时】从这里开始统计全部 {{v3.test}} 份合约，包括失败尝试。协同耗时包括静态分析、模型调用和结果融合，跨批次累计耗时低 {{timeSaved}}%。</p>
-            <p>【前进一步，估算费用】输出 Token 从 {{llm.tokens}} 降至 {{collaborative.tokens}}。按项目记录的价格和缓存命中量估算，费用上界降低约 {{costSaved}}%，实际金额以账单为准。</p>
-            <p>【前进一步，成功率】两种模型方法都完成了 16 份中的 15 份，剩下的 SCA-035 都因历史输出截断而失败。成功率看是否跑完，F1 衡量完成后误报和漏报的综合表现。另有三份教学样本各复测三轮，两种模型的类别判断都保持一致。下面看修复验证。</p>
+            <p>【对比 Slither】先和单独运行 Slither 比。协同把 F1 提高了 {{f1VsSlither}} 个百分点，也找回了 Slither 漏掉的 {{recovered}} 个真实阳性组合。</p>
+            <p>【对比独立 LLM】再和独立 LLM 比。协同的 F1 高了 {{f1VsLlm}} 个百分点，少了 4 个误报，也找回了独立 LLM 漏掉的 1 个阳性组合。</p>
+            <p>【累计耗时】再看看花了多少时间。把静态分析、调用模型和整理结果的时间都算进去，协同累计用了 {{collaborative.time}} 秒，比独立 LLM 的 {{llm.time}} 秒多了 {{timeChange}}%。</p>
+            <p>【估算费用】协同的输出量也更多，从 {{llm.tokens}} 个 Token 增到 {{collaborative.tokens}} 个。按这轮的用量和记载的价格估算，API 费用上界增加了 {{costChange}}%。</p>
+            <p>【成功率】这两种方法都跑完了 {{llm.success}} 份合约，执行成功率都是 100%。所以两者的差别主要在报告查得准不准、要花多少时间和费用。最后看看发现问题之后，AI 给的修复能不能用。</p>
           </aside>
         </section>
 
@@ -356,9 +353,9 @@
           <span class="page-number" aria-label="第 12 页">12</span>
           <aside class="notes">
             <p><strong>郭晓冰　12:10–13:15（65 秒）</strong></p>
-            <p>【进入本页，看修复输入】我们把原始合约、协同发现、编译器版本和需要保留的功能提供给 DeepSeek，要求返回完整合约和修改说明。此时得到的是待验证的候选。系统保存原码、模型响应和代码差异，用哈希确认后续测试的是同一份文件。</p>
-            <p>【前进一步，显示编译与复查】首先用指定版本的 Solidity 编译器编译候选，然后重新运行协同审计，比较修改前后的目标发现。即使复查时没有发现问题，还要继续检查程序的实际行为。</p>
-            <p>【前进一步，展开两类 Foundry 测试】三个教学合约都匹配原有测试。安全测试检验已知的不安全行为是否被阻止，功能回归检查正常操作和失败处理。测试运行在模型实际生成的候选上，人工版本只作参考。普通上传合约缺少对应测试时，这一项会标为不适用。下面看三份实际候选的结果。</p>
+            <p>【看修复输入】先把原始合约、协同审计发现、编译器版本和需要保留的功能交给 DeepSeek，请它给出完整的修复代码，并说明改了哪里。我们保存原始代码、模型响应和代码差异，靠哈希确认后面测试的是这份候选代码。</p>
+            <p>【显示编译与复查】拿到代码后，先用指定版本的编译器试着编译，再用协同审计复查原来的问题。接下来还要跑测试，看合约实际执行时会发生什么。</p>
+            <p>【展开两类 Foundry 测试】这三个教学案例都有可复用的 Foundry 测试。安全测试检查原来的风险有没有被挡住，功能回归测试检查正常操作和失败处理还能不能用。我们直接测试 AI 生成的候选合约，已有的人工修复作为参考。上传其他合约时，如果没有匹配的测试，平台会标为不适用。</p>
           </aside>
         </section>
 
@@ -382,9 +379,9 @@
           <span class="page-number" aria-label="第 13 页">13</span>
           <aside class="notes">
             <p><strong>郭晓冰　13:15–14:40（85 秒）</strong></p>
-            <p>【进入本页，从三组通过数看第一行】三个候选全部编译通过，安全测试通过 {{security}}，功能回归通过 {{functional}}。表中的箭头代表修复前后的目标发现数。金库修复后先扣减余额，再转账。如果付款失败，余额更新会一并回滚。</p>
-            <p>【前进一步，访问控制】钱包在构造时就设置了所有者。原有初始化接口仍然保留，但重复初始化会被拒绝。合法操作也通过了回归测试。</p>
-            <p>【前进一步，未检查外部调用】付款失败时，候选会检查返回值，回滚已付款状态，允许后续重试。九项测试都通过，结论只适用于这三个案例和已有断言。接下来打开平台查看原始记录。</p>
+            <p>【从三组通过数看第一行】这三个候选都编译通过，安全测试通过 {{security}}，功能回归通过 {{functional}}。先看金库，原来是先转账再扣余额，修复后把扣余额放在转账前。如果转账失败，余额也会恢复。</p>
+            <p>【访问控制】钱包在部署时就设好了所有者。原来的初始化接口还在，再调用它也不能改写所有者。该允许的正常操作也通过了回归测试。</p>
+            <p>【未检查外部调用】付款失败时，修复后的合约会检查返回结果，撤销已付款标记，这笔款项以后还能重试。这些结果来自三个教学案例及已有的测试。下面打开平台，看看这些记录是怎么展示的。</p>
           </aside>
         </section>
 
@@ -393,21 +390,17 @@
             <h2>智能合约安全审计平台</h2>
             <div class="material">
               <div class="brand"><img src="assets/web/solbit.svg" alt="">SOLBIT</div>
-              <div class="demo-grid">
-                <a data-demo="audit" target="_blank" rel="noopener">合约审计</a>
-                <a data-demo="results" target="_blank" rel="noopener">实验结果</a>
-                <a data-demo="repair" target="_blank" rel="noopener">AI 辅助修复</a>
-                <a data-demo="cases" target="_blank" rel="noopener">漏洞案例</a>
-              </div>
+              <a class="platform-entry" target="_blank" rel="noopener" aria-label="进入平台（在新标签页打开）">进入平台</a>
             </div>
           </main>
           <span class="page-number" aria-label="第 14 页">14</span>
           <aside class="notes">
             <p><strong>郭晓冰　14:40–17:10（150 秒）</strong></p>
-            <p>【合约审计，约 35 秒】点击第一个入口。这里可以选择合约和检测方法。当前打开的是已经完成的 UncheckedPayout 任务。请看源码位置和协同复核依据，静态告警、模型判断和最终发现都能核对。用 Ctrl+W 关闭演示标签页。</p>
-            <p>【实验结果，约 40 秒】打开 Extension v2 的四方法对照，展示指标、混淆矩阵和逐样本记录。切换共同成功与各方法可用，说明覆盖样本变化会影响分数。返回幻灯片。</p>
-            <p>【AI 辅助修复，约 45 秒】展示保存的候选、修改说明、编译和 Foundry 断言。这里默认是另一次 Web 任务，可以在左侧切换到刚才的三个归档案例。关闭标签页。</p>
-            <p>【漏洞案例，约 30 秒】打开重入案例，指出这里展示的是人工修复参考及测试记录，AI 候选沿用相应的验证逻辑。关闭标签页后，由孟佳霖总结。若平台临时不可用，在本页按 B 切换到本地课件和截图，再按 B 恢复。</p>
+            <p>【现场演示】点击「进入平台」，在新标签页打开 SOLBIT 首页。接下来用平台导航切换页面。<br>
+              <strong>合约审计</strong>　选择内置合约，指给大家看检测方法和报告里的源码定位。<br>
+              <strong>引擎评测</strong>　选择 {{run}}，对照四种方法的 F1，再展开一条错误明细。<br>
+              <strong>AI 修复 → 案例对照</strong>　打开归档的重入修复，展示代码差异与验证结果，再查看同一案例的人工修复参考。<br>
+              <strong>返回幻灯片</strong>　在平台标签页按 Ctrl+W 回到 P14。如焦点在讲者窗口，先点一下放映窗口，然后按 → 进入 P15，请孟佳霖总结。</p>
           </aside>
         </section>
 
@@ -416,23 +409,23 @@
             <h2>研究结论与成员贡献</h2>
             <div class="material">
               <div class="findings cascade">
-                <p><b>漏洞检测</b><span>独立 LLM 与协同审计的召回率均为 <strong>{{llm.rates.1}}%</strong></span></p>
-                <p><b>协同审计</b><span>两种模型的 F1 均为 <strong>{{collaborative.rates.2}}%</strong>，执行成功率均为 <strong>{{llm.successRate}}%</strong></span></p>
+                <p><b>漏洞检测</b><span>协同审计 F1 为 <strong>{{collaborative.rates.2}}%</strong>，本轮四法最高</span></p>
+                <p><b>审计开销</b><span>相比独立 LLM，协同审计的耗时与费用更高</span></p>
                 <p><b>AI 辅助修复</b><span>三个教学案例通过 <strong>{{tests}}</strong> 项安全与功能测试</span></p>
               </div>
               <div class="people fragment">
                 <div><h3>孟佳霖</h3><p>初始数据集与三种基础检测方法<br>基础修复验证、Web 平台与 SOLBIT 界面</p></div>
                 <div><h3>郭晓冰</h3><p>数据集扩充、协同审计与四方法对照<br>AI 辅助修复与系统整合</p></div>
               </div>
-              <a class="repository" href="https://github.com/Mplus0/SmartContract-Audit" target="_blank" rel="noopener">github.com/Mplus0/SmartContract-Audit</a>
+              <a class="repository fragment" href="https://github.com/Mplus0/SmartContract-Audit" target="_blank" rel="noopener">github.com/Mplus0/SmartContract-Audit</a>
             </div>
           </main>
           <span class="page-number" aria-label="第 15 页">15</span>
           <aside class="notes">
             <p><strong>孟佳霖　17:10–18:15（65 秒）</strong></p>
-            <p>【进入本页，按三行总结】回到开头的三个问题。检测方面，Rules 精确率最高，两种模型方法的召回率均为 {{llm.rates.1}}%。协同审计比单独运行 Slither 找到更多真实阳性，与独立 LLM 的 F1 和执行成功率均持平。协同记录还能逐条追溯告警的确认、排除和补充。跨批次累计耗时和估算费用更低。三个教学案例的候选都通过了编译和已有的九项测试。</p>
-            <p>【前进一步，显示分工】我主要负责初始数据集、三种基础检测方法、基础修复验证，以及 Web 平台和 SOLBIT 界面。郭晓冰负责数据扩充、协同审计、四方法对照实验、AI 辅助修复和系统整合。</p>
-            <p>【停留，交代局限】本轮样本规模有限，部分输出出现截断，标签尚未全部人工复核。修复也只在三个教学合约上验证。后续可以加入更多独立项目，扩展功能和安全测试的覆盖范围。以上就是本次汇报。</p>
+            <p>【按三行总结】这批合约上，协同审计的 F1 是四种方法里最高的，比独立 LLM 高 {{f1VsLlm}} 个百分点。协同的误报和漏报更少，耗时和估算费用也更高。在修复实验中，三个候选合约都编译成功，也通过了已有的九项测试。</p>
+            <p>【显示分工】分工上，我负责初始数据集、三种基础检测方法、基础修复验证和 Web 平台界面。郭晓冰负责扩充数据集、做协同审计和对照实验，以及 AI 辅助修复和系统整合。</p>
+            <p>【研究局限】最后说一下这次实验的范围。测试合约一共 {{v3.test}} 份，标签还有待人工复核。我们同时调整了输出上限和协同提示词，各自影响有多大，需要分开做实验。修复也只验证了三个教学案例。以上就是我们的汇报。</p>
           </aside>
         </section>
 
@@ -447,6 +440,6 @@
     <script src="vendor/reveal/dist/reveal.js"></script>
     <script src="vendor/reveal/plugin/notes/notes.js"></script>
     <script src="js/config.js"></script>
-    <script src="charts/experiment-data.js?v=3"></script>
-    <script src="js/deck.js?v=4"></script>
+    <script src="charts/experiment-data.js?v=4"></script>
+    <script src="js/deck.js?v=7"></script>
 </body></html>

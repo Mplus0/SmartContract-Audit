@@ -22,25 +22,8 @@ for (const slide of slides) {
   slide.dataset.step = '0';
 }
 
-const { webBase, auditTask, repairJob } = window.presentationConfig;
-const routes = {
-  audit: auditTask ? '/audit?task=' + encodeURIComponent(auditTask) : '/audit',
-  results: '/experiments?run=Extension%20v2',
-  repair: repairJob ? '/repair?job=' + encodeURIComponent(repairJob) : '/repair?case=reentrancy',
-  cases: '/manual-repair?case=reentrancy',
-};
-const demo = document.querySelector('.demo-grid');
-function setDemoMode(backup) {
-  demo.classList.toggle('backup', backup);
-  for (const link of demo.querySelectorAll('a')) {
-    const key = link.dataset.demo;
-    link.href = backup
-      ? (key === 'results' ? 'index.html#/9' : 'assets/web/' + key + '.png')
-      : webBase.replace(/\/+$/, '') + '/index.html?project=smartcontract-audit#' + routes[key];
-    link.textContent = link.textContent.replace(/（(?:截图|课件)）$/, '') + (backup ? (key === 'results' ? '（课件）' : '（截图）') : '');
-  }
-}
-setDemoMode(false);
+const { webBase } = window.presentationConfig;
+document.querySelector('.platform-entry').href = webBase.replace(/\/+$/, '') + '/';
 
 const strip = document.querySelector('.sample-strip');
 for (const sample of data.samples) {
@@ -110,9 +93,9 @@ $('.sequence').innerHTML = sequences.map(([roles,messages,states]) => `
 
 // 桑基图的所有流带使用相同的每条像素宽度。排除项止于中间节点。
 function drawFlow() {
-  const { alerts, confirmed, additions, dismissed, final } = data;
-  const unit = 210 / final;
-  const y = 102 + confirmed * unit;
+  const { alerts, confirmed, additions, dismissed, merged, final } = data;
+  const unit = 208 / (final + merged);
+  const mergeY = 86;
   const link = (x1,y1,x2,y2,n,color) => {
     const mid = (x1+x2)/2;
     const height = n*unit;
@@ -121,19 +104,23 @@ function drawFlow() {
   };
   const node = (x,top,n,fill) => `<rect x="${x-6}" y="${top}" width="12" height="${n*unit}" fill="${fill}"/>`;
   const chart = $('.sankey');
-  chart.setAttribute('aria-label', `${alerts} 条告警，确认 ${confirmed} 条、排除 ${dismissed} 条，补充 ${additions} 条，最终 ${final} 条发现`);
+  chart.setAttribute('aria-label', `${alerts} 条告警，确认 ${confirmed} 条、排除 ${dismissed} 条，补充 ${additions} 条，合并 ${merged} 条重复，最终 ${final} 条发现`);
   chart.innerHTML = `<g class="bands">
-    ${link(173,78,475,35,dismissed,'#99969c')}
-    ${link(173,78+dismissed*unit,475,102,confirmed,'#ebc4cd')}
-    ${link(475,102,825,85,confirmed,'#dba2af')}
-    ${link(475,317,825,y-17,additions,'#a7bdc9')}
-    ${node(173,78,alerts,'#88001b') + node(475,35,dismissed,'#686772') +
-      node(475,102,confirmed,'#88001b') + node(475,317,additions,'#365871') + node(825,85,final,'#88001b')}
+    ${link(168,76,449,35,dismissed,'#99969c')}
+    ${link(168,76+dismissed*unit,449,105,confirmed,'#ebc4cd')}
+    ${link(449,105,680,mergeY,confirmed,'#dba2af')}
+    ${link(449,306,680,mergeY+confirmed*unit,additions,'#a7bdc9')}
+    ${link(680,mergeY,835,43,merged,'#99969c')}
+    ${link(680,mergeY+merged*unit,835,mergeY+merged*unit,final,'#dba2af')}
+    ${node(168,76,alerts,'#88001b') + node(449,35,dismissed,'#686772') +
+      node(449,105,confirmed,'#88001b') + node(449,306,additions,'#365871') +
+      node(680,mergeY,final+merged,'#88001b') + node(835,43,merged,'#686772') +
+      node(835,mergeY+merged*unit,final,'#88001b')}
     </g>
     <text x="78" y="145">告警</text><text class="total" x="78" y="205">${alerts}</text>
-    <text x="569" y="51">排除 ${dismissed}</text><text x="365" y="194">确认 ${confirmed}</text>
-    <text x="365" y="351">补充 ${additions}</text><text x="919" y="171">最终发现</text>
-    <text class="total" x="919" y="232">${final}</text>`;
+    <text x="525" y="53">排除 ${dismissed}</text><text x="340" y="186">确认 ${confirmed}</text>
+    <text x="351" y="347">补充 ${additions}</text><text x="810" y="34">合并重复 ${merged}</text>
+    <text x="921" y="171">最终发现</text><text class="total" x="921" y="232">${final}</text>`;
 }
 drawFlow();
 
@@ -158,11 +145,13 @@ function drawRadar() {
 drawRadar();
 
 function drawFalseRates() {
-  const limit = 8;
+  const step = Math.max(1, Math.ceil(Math.max(...methods.map(m => m.rates[3])) / 4));
+  const limit = step * 4;
+  const ticks = Array.from({ length: 5 }, (_, i) => i * step);
   const y = v => 314 - v * 270 / limit;
-  $('.false-rate').innerHTML = `<svg viewBox="0 0 1000 388" role="img" aria-label="误报率纵轴 0% 至 8%，数值越低越好">
-    ${[0,2,4,6,8].map(v=>`<path d="M78 ${y(v)}H995"/><text x="36" y="${y(v)+8}">${v}%</text>`).join('')}
-    ${methods.map((m,i)=>`<g transform="translate(${197+225*i},0)" style="color:${i<2?'#385871':'#88001b'}">
+  $('.false-rate').innerHTML = `<svg viewBox="0 0 1000 388" role="img" aria-label="误报率纵轴 0% 至 ${limit}%，数值越低越好">
+    ${ticks.map(v=>`<path d="M78 ${y(v)}H995"/><text x="36" y="${y(v)+8}">${v}%</text>`).join('')}
+    ${methods.map((m,i)=>`<g transform="translate(${197+225*i},0)" style="color:${i===3?'#88001b':'#385871'}">
       <line x1="0" y1="314" x2="0" y2="${y(m.rates[3])}"/><circle cy="${y(m.rates[3])}" r="12"/>
       <text class="percent" y="${y(m.rates[3])-25}">${m.rates[3].toFixed(2)}%</text>
       <text class="method" y="350">${m.name}</text><text y="382">误报 ${m.counts[1]} / ${data.negative}</text></g>`).join('')}
@@ -190,19 +179,17 @@ function showLayer(parent, index) {
     layer.setAttribute('aria-hidden', i !== index);
   });
 }
-function showMetric(step) {
-  showLayer('.chart-space', step);
-  $('.cohort b').textContent = ['各轴 0–100% · 特异度 = 1 − 误报率',
-    '纵轴 0–8% · 误报率越低越好', `${data.positive} 个阳性，${data.negative} 个阴性`][step];
-}
 
 function buildComparison() {
+  const formatChange = (value, unit) => value === 0
+    ? '持平'
+    : (value > 0 ? '+' : '−') + Math.abs(value).toFixed(2) + unit;
   const comparisons = [
-    ['F1','Slither', m=>m.rates[2], '+' + data.f1Gain + ' 个百分点'],
-    ['F1','独立 LLM', m=>m.rates[2], '持平'],
-    ['累计耗时（秒）','独立 LLM', m=>m.time, '−' + data.timeSaved.toFixed(2) + '%'],
-    ['估算费用（美元）','独立 LLM', m=>m.usd, '−' + data.costSaved.toFixed(2) + '%'],
-    ['执行成功率','独立 LLM', m=>m.successRate, '持平'],
+    ['F1','Slither', m=>m.rates[2], formatChange(data.f1VsSlither, ' 个百分点')],
+    ['F1','独立 LLM', m=>m.rates[2], formatChange(data.f1VsLlm, ' 个百分点')],
+    ['累计耗时（秒）','独立 LLM', m=>m.time, formatChange(data.timeChange, '%')],
+    ['估算费用（美元）','独立 LLM', m=>m.usd, formatChange(data.costChange, '%')],
+    ['执行成功率','独立 LLM', m=>m.successRate, formatChange(data.collaborative.successRate - data.llm.successRate, ' 个百分点')],
   ];
   $('.cumulative tbody').innerHTML = comparisons.map(([label,name,read,delta],i)=>{
     const pair = [read(i===0 ? data.slither : data.llm),read(data.collaborative)];
@@ -237,6 +224,13 @@ data.repairs.forEach((r,i) => {
 
 // 页内按钮和键盘都使用同一个 Reveal 片段索引，讲稿和预览跟随主屏。
 const isReceiver = window.parent !== window;
+
+// 保留完整讲稿，讲者插件每次只读取当前步骤。分组出现的元素共享同一段讲稿。
+const scripts = new Map(slides.map(slide => {
+  const notes = slide.querySelector('aside.notes');
+  const [timing, ...cues] = notes.querySelectorAll('p');
+  return [slide, { notes, timing, cues }];
+}));
 function paint() {
   const slide = Reveal.getCurrentSlide();
   if (!slide) return;
@@ -244,33 +238,23 @@ function paint() {
   const shown = slide.querySelectorAll('.fragment.visible');
   const step = Math.max(-1, ...Array.from(shown, el => Number(el.dataset.fragmentIndex))) + 1;
   slide.dataset.step = String(step);
+  const { notes, timing, cues } = scripts.get(slide);
+  notes.replaceChildren(timing, cues[step]);
   slide.querySelectorAll('[data-stage]').forEach(button => {
     button.setAttribute('aria-pressed', Number(button.dataset.stage) === step);
   });
   if (slide.classList.contains('dataset')) showSplit(step);
   if (slide.classList.contains('risks')) showLayer('.sequence', step);
-  if (slide.classList.contains('review')) {
-    showLayer('.flow-board',step);
-    $('.flow-caption').textContent = step ? data.collaborative.success + ' 次成功审计 · 流带宽度表示条数' : '仅确认项与补充项进入最终结果';
-  }
-  if (slide.classList.contains('performance')) showMetric(step);
+  if (slide.classList.contains('review')) showLayer('.flow-board', step);
+  if (slide.classList.contains('performance')) showLayer('.chart-space', step);
   if (slide.classList.contains('efficiency')) showComparison(step);
   if (slide.classList.contains('validation')) showLayer('.repair-switch',step);
 }
 all('[data-stage]').forEach(button => button.addEventListener('click', () => {
   if (!isReceiver && !Reveal.isOverview()) Reveal.slide(Reveal.getIndices().h,0,Number(button.dataset.stage)-1);
 }));
-function setBackup(backup) {
-  setDemoMode(backup);
-  window.dispatchEvent(new CustomEvent('demo-mode', { detail: backup }));
-}
-if (isReceiver && window.parent.opener) {
-  const sync = event => setDemoMode(event.detail);
-  window.parent.opener.addEventListener('demo-mode', sync);
-  window.addEventListener('pagehide', () => window.parent.opener?.removeEventListener('demo-mode', sync));
-}
 showSplit(0);
-showMetric(0);
+showLayer('.chart-space',0);
 showComparison(0);
 showLayer('.flow-board',0);
 showLayer('.sequence',0);
@@ -280,30 +264,7 @@ document.querySelector('.slides').addEventListener('click', event => {
   if (isReceiver || Reveal.isOverview() || event.target.closest('a,button')) return;
   if (event.target.closest('.present') && !window.getSelection().toString()) Reveal.next();
 });
-document.addEventListener('keydown', event => {
-  if (event.key.toLowerCase() !== 'b' || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (Reveal.getCurrentSlide()?.classList.contains('showcase')) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    setBackup(!demo.classList.contains('backup'));
-  }
-}, true);
-
-Reveal.on('ready', () => {
-  // Reveal's notes plugin uses the current fragment's notes as a cue sheet.
-  for (const slide of slides) {
-    const paragraphs = slide.querySelectorAll('aside.notes p');
-    for (const element of slide.querySelectorAll('.fragment')) {
-      const cue = Number(element.dataset.fragmentIndex) + 2;
-      if (paragraphs[cue]) {
-        element.setAttribute('data-notes', [paragraphs[0], ...Array.from(paragraphs).slice(cue)]
-          .map(p => p.outerHTML).join(''));
-      }
-    }
-  }
-  paint();
-});
-for (const name of ['slidechanged', 'fragmentshown', 'fragmenthidden']) Reveal.on(name, paint);
+for (const name of ['ready', 'slidechanged', 'fragmentshown', 'fragmenthidden']) Reveal.on(name, paint);
 Reveal.initialize({
   width: 1280, height: 720, margin: 0, minScale: 0.1, maxScale: 4,
   hash: true, center: false, controls: false, progress: false, autoSlide: 0,

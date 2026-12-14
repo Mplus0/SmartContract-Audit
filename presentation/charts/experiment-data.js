@@ -1,4 +1,5 @@
 window.experiment = {
+  "run": "extension-v3-prompt-opt",
   "v1": {
     "dev": 12,
     "test": 8,
@@ -16,18 +17,18 @@ window.experiment = {
   "rules": {
     "name": "Rules",
     "counts": [
-      10,
-      1,
-      31,
+      11,
+      2,
+      32,
       3
     ],
     "rates": [
-      90.91,
-      76.92,
-      83.33,
-      3.12
+      84.62,
+      78.57,
+      81.48,
+      5.88
     ],
-    "time": 18.9570292559998,
+    "time": 4.196450837000157,
     "usd": 0.0,
     "tokens": 0,
     "success": 16,
@@ -37,18 +38,18 @@ window.experiment = {
   "slither": {
     "name": "Slither",
     "counts": [
-      8,
-      1,
-      31,
+      9,
+      2,
+      32,
       5
     ],
     "rates": [
-      88.89,
-      61.54,
-      72.73,
-      3.12
+      81.82,
+      64.29,
+      72.0,
+      5.88
     ],
-    "time": 54.39662724600021,
+    "time": 8.832145547002256,
     "usd": 0.0,
     "tokens": 0,
     "success": 16,
@@ -58,48 +59,48 @@ window.experiment = {
   "llm": {
     "name": "LLM",
     "counts": [
-      12,
-      2,
-      30,
+      13,
+      6,
+      28,
       1
     ],
     "rates": [
-      85.71,
-      92.31,
-      88.89,
-      6.25
+      68.42,
+      92.86,
+      78.79,
+      17.65
     ],
-    "time": 291.2428226150001,
-    "usd": 0.056690256,
-    "tokens": 42993,
-    "success": 15,
+    "time": 218.3810296419988,
+    "usd": 0.065861424,
+    "tokens": 50695,
+    "success": 16,
     "total": 16,
-    "successRate": 93.75
+    "successRate": 100.0
   },
   "collaborative": {
     "name": "Slither + LLM",
     "counts": [
-      12,
+      14,
       2,
-      30,
-      1
+      32,
+      0
     ],
     "rates": [
-      85.71,
-      92.31,
-      88.89,
-      6.25
+      87.5,
+      100.0,
+      93.33,
+      5.88
     ],
-    "time": 246.28740667700004,
-    "usd": 0.04945224,
-    "tokens": 36847,
-    "success": 15,
+    "time": 334.0222046559993,
+    "usd": 0.09390168000000002,
+    "tokens": 73649,
+    "success": 16,
     "total": 16,
-    "successRate": 93.75
+    "successRate": 100.0
   },
-  "positive": 13,
-  "negative": 32,
-  "pairs": 45,
+  "positive": 14,
+  "negative": 34,
+  "pairs": 48,
   "samples": [
     {
       "id": "SCA-001",
@@ -139,7 +140,7 @@ window.experiment = {
     },
     {
       "id": "SCA-035",
-      "common": false
+      "common": true
     },
     {
       "id": "SCA-036",
@@ -166,18 +167,18 @@ window.experiment = {
       "common": true
     }
   ],
-  "common": 15,
-  "reused": 60,
-  "added": 4,
-  "alerts": 15,
-  "confirmed": 14,
-  "dismissed": 1,
-  "additions": 5,
-  "final": 19,
-  "timeSaved": 15.44,
-  "costSaved": 12.77,
-  "f1Gain": 16.16,
-  "recovered": 4,
+  "common": 16,
+  "alerts": 22,
+  "confirmed": 19,
+  "dismissed": 3,
+  "additions": 10,
+  "merged": 1,
+  "final": 28,
+  "timeChange": 52.95,
+  "costChange": 42.57,
+  "f1VsSlither": 21.33,
+  "f1VsLlm": 14.55,
+  "recovered": 5,
   "repairs": [
     {
       "name": "重入",
